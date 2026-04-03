@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="wxt.openInTab" content="true" />
+    <title>ClearDraft Settings</title>
+  </head>
+  <body>
+    <div class="page">
+      <h1>ClearDraft</h1>
+      <p class="lede">
+        Proofreading via Amazon Bedrock. Save your API key here; it is stored only
+        in <code>chrome.storage.local</code> on this profile.
+      </p>
+
+      <form id="settings-form">
+        <label for="api-key">Bedrock API key</label>
+        <input
+          id="api-key"
+          name="apiKey"
+          type="password"
+          autocomplete="off"
+          placeholder="Bearer key from Bedrock console"
+          required
+        />
+
+        <label for="region">AWS region</label>
+        <input
+          id="region"
+          name="region"
+          type="text"
+          spellcheck="false"
+          placeholder="us-east-1"
+          required
+        />
+
+        <label for="model">Model ID</label>
+        <input
+          id="model"
+          name="modelId"
+          type="text"
+          spellcheck="false"
+          placeholder="anthropic.claude-3-haiku-20240307-v1:0"
+          required
+        />
+
+        <div class="actions">
+          <button type="submit">Save</button>
+        </div>
+        <p id="status" class="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <script type="module" src="./options/main.ts"></script>
+  </body>
+</html>
