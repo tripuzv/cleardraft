@@ -1,0 +1,12 @@
+{
+	"devDependencies": {
+		"@types/chrome": "^0.1.39",
+		"typescript": "^6.0.2",
+		"wxt": "^0.20.20"
+	},
+	"dependencies": {
+		"@aws-sdk/client-bedrock-runtime": "^3.1023.0",
+		"diff-match-patch": "^1.0.5",
+		"zod": "^4.3.6"
+	}
+}
