@@ -36,6 +36,53 @@ h1 {
 	border-radius: 4px;
 }
 
+.provider-fieldset {
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	border-radius: 10px;
+	padding: 14px 16px 16px;
+	margin: 0 0 8px;
+}
+
+.provider-fieldset legend {
+	padding: 0 6px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #b8c0d4;
+}
+
+.radio {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 10px;
+	font-size: 14px;
+	text-transform: none;
+	letter-spacing: normal;
+	color: #e8eaf0;
+	cursor: pointer;
+}
+
+.radio:first-of-type {
+	margin-top: 4px;
+}
+
+.radio input {
+	width: auto;
+	margin: 0;
+}
+
+.provider-panel {
+	margin-top: 8px;
+	padding-top: 4px;
+}
+
+.panel-title {
+	font-size: 14px;
+	font-weight: 600;
+	margin: 0 0 4px;
+	color: #c5cbe0;
+}
+
 form label {
 	display: block;
 	font-size: 12px;
@@ -45,7 +92,8 @@ form label {
 	margin: 16px 0 6px;
 }
 
-form input {
+form input,
+form select {
 	width: 100%;
 	padding: 10px 12px;
 	border-radius: 8px;
@@ -55,7 +103,20 @@ form input {
 	font-size: 14px;
 }
 
-form input:focus {
+form select {
+	cursor: pointer;
+	appearance: none;
+	background-image: linear-gradient(45deg, transparent 50%, #9aa2b5 50%),
+		linear-gradient(135deg, #9aa2b5 50%, transparent 50%);
+	background-position: calc(100% - 18px) calc(50% - 3px),
+		calc(100% - 12px) calc(50% - 3px);
+	background-size: 6px 6px, 6px 6px;
+	background-repeat: no-repeat;
+	padding-right: 32px;
+}
+
+form input:focus,
+form select:focus {
 	outline: none;
 	border-color: #5a7cff;
 	box-shadow: 0 0 0 2px rgba(90, 124, 255, 0.25);

@@ -17,7 +17,6 @@ export type ToContentMessage =
 	  }
 	| { type: "CLEARDRAFT_SHOW_ERROR"; message: string };
 
-/** Popup → background: proofread text without using the page content script. */
 export type PopupProofreadRequest = {
 	type: "CLEARDRAFT_PROOFREAD_POPUP";
 	text: string;

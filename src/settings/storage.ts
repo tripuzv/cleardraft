@@ -3,6 +3,7 @@ import {
 	extensionSettingsSchema,
 	type ExtensionSettings,
 } from "./schema";
+import { isProviderId, providers } from "./providers";
 
 const STORAGE_KEY = "cleardraft:settings:v1";
 
@@ -10,14 +11,62 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 	return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
+function mergeWithDefaults(
+	raw: Record<string, unknown>,
+): ExtensionSettings {
+	const defaults = defaultExtensionSettings();
+	const active = isProviderId(raw.activeProvider)
+		? raw.activeProvider
+		: defaults.activeProvider;
+
+	const bedrockIn = (
+		isRecord(raw[providers.bedrock]) ? raw[providers.bedrock] : {}
+	) as Record<string, unknown>;
+	const openaiIn = (
+		isRecord(raw[providers.openai]) ? raw[providers.openai] : {}
+	) as Record<string, unknown>;
+
+	const candidate: ExtensionSettings = {
+		activeProvider: active,
+		[providers.bedrock]: {
+			apiKey:
+				typeof bedrockIn.apiKey === "string"
+					? bedrockIn.apiKey
+					: defaults[providers.bedrock].apiKey,
+			region:
+				typeof bedrockIn.region === "string" && bedrockIn.region.length > 0
+					? bedrockIn.region
+					: defaults[providers.bedrock].region,
+			modelId:
+				typeof bedrockIn.modelId === "string" && bedrockIn.modelId.length > 0
+					? bedrockIn.modelId
+					: defaults[providers.bedrock].modelId,
+		},
+		[providers.openai]: {
+			apiKey:
+				typeof openaiIn.apiKey === "string"
+					? openaiIn.apiKey
+					: defaults[providers.openai].apiKey,
+			model:
+				typeof openaiIn.model === "string" && openaiIn.model.length > 0
+					? openaiIn.model
+					: defaults[providers.openai].model,
+		},
+	};
+
+	return extensionSettingsSchema.parse(candidate);
+}
+
 export async function loadExtensionSettings(): Promise<ExtensionSettings> {
 	const raw = await chrome.storage.local.get(STORAGE_KEY);
 	const blob = raw[STORAGE_KEY];
 	if (!isRecord(blob)) return defaultExtensionSettings();
 
-	const parsed = extensionSettingsSchema.safeParse(blob);
-	if (!parsed.success) return defaultExtensionSettings();
-	return parsed.data;
+	try {
+		return mergeWithDefaults(blob);
+	} catch {
+		return defaultExtensionSettings();
+	}
 }
 
 export async function saveExtensionSettings(
