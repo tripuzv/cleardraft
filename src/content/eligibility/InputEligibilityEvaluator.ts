@@ -5,6 +5,7 @@ import {
 	METADATA_BLOCKLIST,
 	MIN_FIELD_HEIGHT_PX,
 	MIN_FIELD_WIDTH_PX,
+	MIN_FORM_TEXTAREA_MAXLENGTH,
 	MIN_TEXT_LENGTH,
 	SEARCH_METADATA_TERMS,
 	UNSUPPORTED_HOSTNAMES,
@@ -53,23 +54,50 @@ export class InputEligibilityEvaluator {
 		}
 
 		if (target instanceof HTMLTextAreaElement) {
+			if (!this.passesFormScopedResolveRules(target)) return null;
 			return target;
 		}
 
 		if (target instanceof HTMLInputElement) {
-			return this.isSupportedTextInput(target) ? target : null;
+			if (!this.isSupportedTextInput(target)) return null;
+			if (target.closest("form")) return null;
+			return target;
 		}
 
 		const root = this.contentEditableRoot(target);
 		if (root && !root.closest(`#${hosts.overlayHostId}`)) {
+			if (root.closest("form")) return null;
 			return root;
 		}
 
 		return null;
 	}
 
+	/**
+	 * Whether the FAB may appear (field looks like prose editing). Does not inspect draft length —
+	 * empty or short text is allowed so users see the button and get feedback on click.
+	 */
+	isEligibleForFloatingAction(element: HTMLElement): boolean {
+		return this.passesFieldGates(element);
+	}
+
+	/**
+	 * Full MVP gate before calling the proofread API (length, whitespace, “natural language” hints).
+	 */
+	isEligibleForProofreading(element: HTMLElement): boolean {
+		if (!this.passesFieldGates(element)) return false;
+		const text = EditableField.extractText(element);
+		return this.passesTextContentHeuristics(text);
+	}
+
+	/** @deprecated Prefer {@link isEligibleForFloatingAction} or {@link isEligibleForProofreading}. */
 	isEligible(element: HTMLElement): boolean {
+		return this.isEligibleForProofreading(element);
+	}
+
+	private passesFieldGates(element: HTMLElement): boolean {
 		if (!this.isDomainEnvironmentEligible()) return false;
+		if (!this.passesFormScopedFieldRules(element)) return false;
 		if (this.isFormControlReadonlyOrDisabled(element)) return false;
 		if (!this.isElementVisible(element)) return false;
 		if (!this.hasLayoutSize(element)) return false;
@@ -81,10 +109,35 @@ export class InputEligibilityEvaluator {
 		if (this.hasTokenizedOrStructuredChildren(element)) return false;
 		if (this.behavesLikeComboboxOrStructured(element)) return false;
 
-		const text = EditableField.extractText(element);
-		if (!this.passesTextContentHeuristics(text)) return false;
-
 		return true;
+	}
+
+	/**
+	 * In forms: only `<textarea>`; optional `maxlength` must be unset or ≥ {@link MIN_FORM_TEXTAREA_MAXLENGTH}.
+	 * Outside forms: unchanged (inputs and contenteditable still allowed by other rules).
+	 */
+	private passesFormScopedFieldRules(element: HTMLElement): boolean {
+		const form = element.closest("form");
+		if (!form) return true;
+
+		if (element instanceof HTMLTextAreaElement) {
+			return this.formTextareaAllowsLongEnoughMaxlength(element);
+		}
+
+		return false;
+	}
+
+	/** Same gating as {@link passesFormScopedFieldRules} for early exit in {@link resolveTarget}. */
+	private passesFormScopedResolveRules(element: HTMLElement): boolean {
+		return this.passesFormScopedFieldRules(element);
+	}
+
+	private formTextareaAllowsLongEnoughMaxlength(ta: HTMLTextAreaElement): boolean {
+		const raw = ta.getAttribute("maxlength");
+		if (raw === null || raw.trim() === "") return true;
+		const n = Number.parseInt(raw.trim(), 10);
+		if (!Number.isFinite(n)) return true;
+		return n >= MIN_FORM_TEXTAREA_MAXLENGTH;
 	}
 
 	private isSupportedTextInput(input: HTMLInputElement): boolean {

@@ -70,20 +70,30 @@ export default defineBackground(() => {
 		const text = info.selectionText?.trim() ?? "";
 		if (!text) return;
 
+		const frameId = info.frameId ?? 0;
+
 		try {
 			const result = await runProofread(text);
-			await chrome.tabs.sendMessage(tab.id, {
-				type: "CLEARDRAFT_SHOW_RESULT",
-				original: text,
-				revised: result.text,
-			});
+			await chrome.tabs.sendMessage(
+				tab.id,
+				{
+					type: "CLEARDRAFT_SHOW_RESULT",
+					original: text,
+					revised: result.text,
+				},
+				{ frameId },
+			);
 		} catch (e) {
 			const { message, code } = formatProofreadError(e);
 			await chrome.tabs
-				.sendMessage(tab.id, {
-					type: "CLEARDRAFT_SHOW_ERROR",
-					message: code ? `${message} (${code})` : message,
-				})
+				.sendMessage(
+					tab.id,
+					{
+						type: "CLEARDRAFT_SHOW_ERROR",
+						message: code ? `${message} (${code})` : message,
+					},
+					{ frameId },
+				)
 				.catch(() => {
 					// Tab may not allow content script (e.g. chrome://)
 				});

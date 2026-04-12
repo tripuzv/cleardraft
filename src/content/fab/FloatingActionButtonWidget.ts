@@ -164,7 +164,7 @@ export class FloatingActionButtonWidget {
 			this.hideFabHostVisual();
 			return;
 		}
-		if (!this.deps.eligibility.isEligible(this.trackedEditable)) {
+		if (!this.deps.eligibility.isEligibleForFloatingAction(this.trackedEditable)) {
 			this.hideFabHostVisual();
 			return;
 		}
@@ -217,7 +217,12 @@ export class FloatingActionButtonWidget {
 		ev.stopPropagation();
 		const target = this.trackedEditable;
 		if (!target) return;
-		if (!this.deps.eligibility.isEligible(target)) return;
+		if (!this.deps.eligibility.isEligibleForProofreading(target)) {
+			this.deps.onShowError(
+				"Add a bit more natural-language text (multiple words, or a sentence with punctuation) before proofreading.",
+			);
+			return;
+		}
 		const text = EditableField.extractText(target).trim();
 		if (!text) return;
 

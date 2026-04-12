@@ -23,6 +23,13 @@ export const METADATA_BLOCKLIST = [
 	"promo",
 ] as const;
 
+/**
+ * Inside a `<form>`, only `<textarea>` is considered for the FAB.
+ * If `maxlength` is set on that textarea and is **below** this value, the field is skipped
+ * (short fields like notes under 100 chars are not treated as long-form drafting).
+ */
+export const MIN_FORM_TEXTAREA_MAXLENGTH = 100;
+
 export const MIN_FIELD_WIDTH_PX = 100;
 export const MIN_FIELD_HEIGHT_PX = 30;
 /** Hard minimum; MVP also prefers drafts in the ~15–20+ character range. */
