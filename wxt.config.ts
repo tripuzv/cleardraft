@@ -7,8 +7,8 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
 	dev: {
 		server: {
-		  port: 5173,
-		  origin: "http://localhost:5173",
+		  port: 5174,
+		  origin: "http://localhost:5174",
 		},
 	  },
 	vite: () => ({
