@@ -1,0 +1,255 @@
+import { EditableField } from "../field/EditableField";
+import type { FloatingActionButtonWidgetDeps } from "../types/fab-widget.types";
+import { FLOATING_ACTION_SHADOW_STYLES } from "./floating-action.styles";
+
+export class FloatingActionButtonWidget {
+	private trackedEditable: HTMLElement | null = null;
+
+	private fabHost: HTMLElement | null = null;
+
+	private hideFabTimeout: ReturnType<typeof setTimeout> | undefined;
+
+	private repositionBound = false;
+
+	constructor(private readonly deps: FloatingActionButtonWidgetDeps) {}
+
+	getTrackedElement(): HTMLElement | null {
+		return this.trackedEditable;
+	}
+
+	attachListeners(root: Document | HTMLElement = document): void {
+		root.addEventListener("focusin", this.onFocusIn, true);
+		root.addEventListener("focusout", this.onFocusOut, true);
+		root.addEventListener("input", this.onInput, true);
+	}
+
+	restoreAfterOverlayClosed(): void {
+		if (!this.trackedEditable || !document.contains(this.trackedEditable)) {
+			return;
+		}
+		if (!this.deps.policy.shouldShowFloatingButton()) return;
+		this.ensureFabHost();
+		this.bindReposition();
+		this.updateFabForEligibilityAndLayout();
+	}
+
+	private onFocusIn = (ev: Event): void => {
+		const resolved = this.deps.eligibility.resolveTarget(
+			ev.target,
+			this.deps.hostConfig,
+		);
+		if (!resolved) return;
+		if (!this.deps.policy.shouldActivateOnEditableFocus()) {
+			if (!this.deps.policy.isGloballyEnabled()) {
+				this.clearTracked();
+			}
+			return;
+		}
+		this.trackStructuralEditable(resolved);
+	};
+
+	private onFocusOut = (ev: Event): void => {
+		const fe = ev as FocusEvent;
+		const t = fe.target;
+		if (!(t instanceof HTMLElement)) return;
+		if (t !== this.trackedEditable && !this.trackedEditable?.contains(t)) {
+			return;
+		}
+
+		const related = fe.relatedTarget;
+		if (related instanceof Node && this.trackedEditable?.contains(related)) {
+			return;
+		}
+		const host = this.fabHost ?? this.queryFabHost();
+		if (related instanceof Node && host?.shadowRoot?.contains(related)) {
+			return;
+		}
+
+		this.scheduleHideFloatingButton();
+	};
+
+	private onInput = (ev: Event): void => {
+		if (!this.trackedEditable) return;
+		const tgt = ev.target;
+		if (!(tgt instanceof Node)) return;
+		if (
+			tgt === this.trackedEditable ||
+			this.trackedEditable.contains(tgt)
+		) {
+			this.updateFabForEligibilityAndLayout();
+		}
+	};
+
+	private trackStructuralEditable(element: HTMLElement): void {
+		clearTimeout(this.hideFabTimeout);
+		this.trackedEditable = element;
+		this.ensureFabHost();
+		this.bindReposition();
+		this.updateFabForEligibilityAndLayout();
+	}
+
+	private clearTracked(): void {
+		clearTimeout(this.hideFabTimeout);
+		this.trackedEditable = null;
+		this.unbindReposition();
+		this.hideFabHostVisual();
+	}
+
+	private scheduleHideFloatingButton(): void {
+		clearTimeout(this.hideFabTimeout);
+		this.hideFabTimeout = setTimeout(() => {
+			const host = this.fabHost ?? this.queryFabHost();
+			const ae = document.activeElement;
+			if (ae && host?.shadowRoot?.contains(ae)) return;
+			if (ae === this.trackedEditable) return;
+			this.clearTracked();
+		}, 120);
+	}
+
+	private onRepositionFab = (): void => {
+		if (
+			this.trackedEditable &&
+			document.contains(this.trackedEditable)
+		) {
+			this.updateFabForEligibilityAndLayout();
+		}
+	};
+
+	private bindReposition(): void {
+		if (this.repositionBound) return;
+		this.repositionBound = true;
+		window.addEventListener("scroll", this.onRepositionFab, true);
+		window.addEventListener("resize", this.onRepositionFab);
+	}
+
+	private unbindReposition(): void {
+		if (!this.repositionBound) return;
+		this.repositionBound = false;
+		window.removeEventListener("scroll", this.onRepositionFab, true);
+		window.removeEventListener("resize", this.onRepositionFab);
+	}
+
+	private hideFabHostVisual(): void {
+		const host = this.fabHost ?? this.queryFabHost();
+		if (host) host.style.display = "none";
+	}
+
+	private showFabHostVisual(): void {
+		if (!this.deps.policy.shouldShowFloatingButton()) return;
+		const host = this.fabHost ?? this.queryFabHost();
+		if (host) host.style.display = "block";
+	}
+
+	private queryFabHost(): HTMLElement | null {
+		return document.getElementById(this.deps.hostConfig.fabHostId);
+	}
+
+	private positionFabHost(): void {
+		if (!this.trackedEditable || !this.fabHost) return;
+		const rect = this.trackedEditable.getBoundingClientRect();
+		const inset = 6;
+		const size = 32;
+		Object.assign(this.fabHost.style, {
+			display: "block",
+			top: `${rect.bottom - size - inset}px`,
+			left: `${rect.right - size - inset}px`,
+			width: `${size}px`,
+			height: `${size}px`,
+		});
+	}
+
+	private updateFabForEligibilityAndLayout(): void {
+		if (!this.trackedEditable) return;
+		if (!this.deps.policy.shouldShowFloatingButton()) {
+			this.hideFabHostVisual();
+			return;
+		}
+		if (!this.deps.eligibility.isEligibleForFloatingAction(this.trackedEditable)) {
+			this.hideFabHostVisual();
+			return;
+		}
+		this.positionFabHost();
+		this.showFabHostVisual();
+	}
+
+	private ensureFabHost(): HTMLElement {
+		if (this.fabHost) return this.fabHost;
+
+		const host = document.createElement("div");
+		host.id = this.deps.hostConfig.fabHostId;
+		this.fabHost = host;
+		Object.assign(host.style, {
+			position: "fixed",
+			zIndex: "2147483647",
+			pointerEvents: "none",
+			display: "none",
+		} satisfies Partial<CSSStyleDeclaration>);
+		document.body.appendChild(host);
+
+		const shadow = host.attachShadow({ mode: "open" });
+		const style = document.createElement("style");
+		style.textContent = FLOATING_ACTION_SHADOW_STYLES;
+		const btn = document.createElement("button");
+		btn.type = "button";
+		btn.textContent = "CD";
+		btn.title = "ClearDraft";
+		shadow.appendChild(style);
+		shadow.appendChild(btn);
+
+		btn.addEventListener("mousedown", (ev) => {
+			ev.preventDefault();
+			ev.stopPropagation();
+			clearTimeout(this.hideFabTimeout);
+		});
+
+		btn.addEventListener("click", (ev) => {
+			void this.handleFabClick(ev, btn);
+		});
+
+		return host;
+	}
+
+	private async handleFabClick(
+		ev: MouseEvent,
+		btn: HTMLButtonElement,
+	): Promise<void> {
+		ev.preventDefault();
+		ev.stopPropagation();
+		const target = this.trackedEditable;
+		if (!target) return;
+		if (!this.deps.eligibility.isEligibleForFloatingAction(target)) {
+			this.deps.onShowError(
+				"This field is not supported for proofreading on this page.",
+			);
+			return;
+		}
+
+		const text = EditableField.extractText(target).trim();
+		if (!text) {
+			this.deps.onShowError(
+				"No text was read from this field. Click inside the editor and try again, or use a standard HTML textarea or text input.",
+			);
+			return;
+		}
+
+		if (!this.deps.eligibility.passesTextContentHeuristics(text)) {
+			this.deps.onShowError(
+				"Add a bit more text: at least 10 characters, more than one word (space), and either 3+ words or a sentence with punctuation (. ? ! , ; :).",
+			);
+			return;
+		}
+
+		btn.disabled = true;
+		try {
+			const { correctedText, original } =
+				await this.deps.proofreadClient.proofread(text);
+			this.deps.onShowResultWithApply(original, correctedText, target);
+		} catch (e) {
+			const message =
+				e instanceof Error ? e.message : "Could not proofread.";
+			this.deps.onShowError(message);
+		} finally {
+			btn.disabled = false;
+		}
+	}
+}
