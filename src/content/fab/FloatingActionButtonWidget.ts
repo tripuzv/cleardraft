@@ -217,14 +217,27 @@ export class FloatingActionButtonWidget {
 		ev.stopPropagation();
 		const target = this.trackedEditable;
 		if (!target) return;
-		if (!this.deps.eligibility.isEligibleForProofreading(target)) {
+		if (!this.deps.eligibility.isEligibleForFloatingAction(target)) {
 			this.deps.onShowError(
-				"Add a bit more natural-language text (multiple words, or a sentence with punctuation) before proofreading.",
+				"This field is not supported for proofreading on this page.",
 			);
 			return;
 		}
+
 		const text = EditableField.extractText(target).trim();
-		if (!text) return;
+		if (!text) {
+			this.deps.onShowError(
+				"No text was read from this field. Click inside the editor and try again, or use a standard HTML textarea or text input.",
+			);
+			return;
+		}
+
+		if (!this.deps.eligibility.passesTextContentHeuristics(text)) {
+			this.deps.onShowError(
+				"Add a bit more text: at least 10 characters, more than one word (space), and either 3+ words or a sentence with punctuation (. ? ! , ; :).",
+			);
+			return;
+		}
 
 		btn.disabled = true;
 		try {

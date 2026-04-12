@@ -6,6 +6,7 @@ import {
 	MIN_FIELD_HEIGHT_PX,
 	MIN_FIELD_WIDTH_PX,
 	MIN_FORM_TEXTAREA_MAXLENGTH,
+	MIN_PROOFREAD_WORDS_WITHOUT_PUNCT,
 	MIN_TEXT_LENGTH,
 	SEARCH_METADATA_TERMS,
 	UNSUPPORTED_HOSTNAMES,
@@ -36,9 +37,8 @@ export class InputEligibilityEvaluator {
 		if (!/\s/.test(t)) return false;
 		const hasPunctuation = /[.!?;:,…]/.test(t);
 		const words = t.split(/\s+/).filter(Boolean);
-		if (words.length >= 8) return true;
 		if (hasPunctuation) return true;
-		return false;
+		return words.length >= MIN_PROOFREAD_WORDS_WITHOUT_PUNCT;
 	}
 
 	resolveTarget(
@@ -53,12 +53,12 @@ export class InputEligibilityEvaluator {
 			return null;
 		}
 
-		if (target instanceof HTMLTextAreaElement) {
+		if (target.tagName === "TEXTAREA") {
 			if (!this.passesFormScopedResolveRules(target)) return null;
 			return target;
 		}
 
-		if (target instanceof HTMLInputElement) {
+		if (target.tagName === "INPUT") {
 			if (!this.isSupportedTextInput(target)) return null;
 			if (target.closest("form")) return null;
 			return target;
@@ -120,7 +120,7 @@ export class InputEligibilityEvaluator {
 		const form = element.closest("form");
 		if (!form) return true;
 
-		if (element instanceof HTMLTextAreaElement) {
+		if (element.tagName === "TEXTAREA") {
 			return this.formTextareaAllowsLongEnoughMaxlength(element);
 		}
 
@@ -132,7 +132,7 @@ export class InputEligibilityEvaluator {
 		return this.passesFormScopedFieldRules(element);
 	}
 
-	private formTextareaAllowsLongEnoughMaxlength(ta: HTMLTextAreaElement): boolean {
+	private formTextareaAllowsLongEnoughMaxlength(ta: HTMLElement): boolean {
 		const raw = ta.getAttribute("maxlength");
 		if (raw === null || raw.trim() === "") return true;
 		const n = Number.parseInt(raw.trim(), 10);
@@ -140,7 +140,8 @@ export class InputEligibilityEvaluator {
 		return n >= MIN_FORM_TEXTAREA_MAXLENGTH;
 	}
 
-	private isSupportedTextInput(input: HTMLInputElement): boolean {
+	private isSupportedTextInput(input: HTMLElement): boolean {
+		if (input.tagName !== "INPUT") return false;
 		const raw = input.getAttribute("type");
 		const t = (raw ?? "text").toLowerCase();
 		if (UNSUPPORTED_INPUT_TYPES.has(t)) return false;
@@ -245,17 +246,22 @@ export class InputEligibilityEvaluator {
 	}
 
 	private isFormControlReadonlyOrDisabled(element: HTMLElement): boolean {
+		const tag = element.tagName;
 		if (
-			element instanceof HTMLInputElement ||
-			element instanceof HTMLTextAreaElement ||
-			element instanceof HTMLSelectElement ||
-			element instanceof HTMLButtonElement
+			tag === "INPUT" ||
+			tag === "TEXTAREA" ||
+			tag === "SELECT" ||
+			tag === "BUTTON"
 		) {
-			if (element.disabled) return true;
+			const ctl = element as
+				| HTMLInputElement
+				| HTMLTextAreaElement
+				| HTMLSelectElement
+				| HTMLButtonElement;
+			if (ctl.disabled) return true;
 			if (
-				(element instanceof HTMLInputElement ||
-					element instanceof HTMLTextAreaElement) &&
-				element.readOnly
+				(tag === "INPUT" || tag === "TEXTAREA") &&
+				(ctl as HTMLInputElement | HTMLTextAreaElement).readOnly
 			) {
 				return true;
 			}

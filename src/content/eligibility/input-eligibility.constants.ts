@@ -32,8 +32,10 @@ export const MIN_FORM_TEXTAREA_MAXLENGTH = 100;
 
 export const MIN_FIELD_WIDTH_PX = 100;
 export const MIN_FIELD_HEIGHT_PX = 30;
-/** Hard minimum; MVP also prefers drafts in the ~15–20+ character range. */
+/** Minimum trimmed length before proofread runs. */
 export const MIN_TEXT_LENGTH = 10;
+/** Min word count (split on whitespace) if there is no sentence punctuation. */
+export const MIN_PROOFREAD_WORDS_WITHOUT_PUNCT = 3;
 
 export const UNSUPPORTED_INPUT_TYPES = new Set([
 	"password",
