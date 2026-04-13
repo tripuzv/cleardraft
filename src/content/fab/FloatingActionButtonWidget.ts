@@ -1,7 +1,11 @@
 import { FAB_LOGO_FILENAME } from "../constants/fab-assets";
 import { EditableField } from "../field/EditableField";
 import type { FloatingActionButtonWidgetDeps } from "../types/fab-widget.types";
-import { FLOATING_ACTION_SHADOW_STYLES } from "./floating-action.styles";
+import {
+	recordFabHintShown,
+	shouldOfferFabHint,
+} from "./fab-hint-cooldown";
+import { FAB_HINT_TEXT, FLOATING_ACTION_SHADOW_STYLES } from "./floating-action.styles";
 
 export class FloatingActionButtonWidget {
 	private trackedEditable: HTMLElement | null = null;
@@ -131,14 +135,42 @@ export class FloatingActionButtonWidget {
 	}
 
 	private hideFabHostVisual(): void {
+		this.clearFabEntranceAnimation();
 		const host = this.fabHost ?? this.queryFabHost();
 		if (host) host.style.display = "none";
 	}
 
-	private showFabHostVisual(): void {
+	private async showFabHostVisual(): Promise<void> {
 		if (!this.deps.policy.shouldShowFloatingButton()) return;
 		const host = this.fabHost ?? this.queryFabHost();
-		if (host) host.style.display = "block";
+		if (!host) return;
+		host.style.display = "block";
+		await this.requestFabEntranceAnimation();
+	}
+
+	private getFabRow(): HTMLElement | null {
+		return this.fabHost?.shadowRoot?.querySelector(".fab-row") ?? null;
+	}
+
+	private clearFabEntranceAnimation(): void {
+		this.getFabRow()?.classList.remove("fab-row--playing");
+	}
+
+	private async requestFabEntranceAnimation(): Promise<void> {
+		const row = this.getFabRow();
+		if (!row) return;
+		const showHint = await shouldOfferFabHint();
+		row.classList.toggle("fab-row--no-hint", !showHint);
+		row.classList.remove("fab-row--playing");
+		void row.offsetWidth;
+		if (showHint) {
+			void recordFabHintShown();
+		}
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				row.classList.add("fab-row--playing");
+			});
+		});
 	}
 
 	private queryFabHost(): HTMLElement | null {
@@ -153,9 +185,11 @@ export class FloatingActionButtonWidget {
 		Object.assign(this.fabHost.style, {
 			display: "block",
 			top: `${rect.bottom - size - inset}px`,
-			left: `${rect.right - size - inset}px`,
-			width: `${size}px`,
-			height: `${size}px`,
+			left: `${rect.right - inset}px`,
+			transform: "translateX(-100%)",
+			width: "max-content",
+			maxWidth: `min(280px, calc(100vw - ${inset * 2}px))`,
+			height: "auto",
 		});
 	}
 
@@ -170,7 +204,7 @@ export class FloatingActionButtonWidget {
 			return;
 		}
 		this.positionFabHost();
-		this.showFabHostVisual();
+		void this.showFabHostVisual();
 	}
 
 	private ensureFabHost(): HTMLElement {
@@ -190,16 +224,28 @@ export class FloatingActionButtonWidget {
 		const shadow = host.attachShadow({ mode: "open" });
 		const style = document.createElement("style");
 		style.textContent = FLOATING_ACTION_SHADOW_STYLES;
+
+		const row = document.createElement("div");
+		row.className = "fab-row";
+
+		const hint = document.createElement("span");
+		hint.className = "fab-hint";
+		hint.textContent = FAB_HINT_TEXT;
+
 		const btn = document.createElement("button");
 		btn.type = "button";
-		btn.title = "ClearDraft";
+		btn.title = "ClearDraft — proofread this text";
+
 		const img = document.createElement("img");
 		img.alt = "";
 		img.setAttribute("role", "presentation");
 		img.src = chrome.runtime.getURL(FAB_LOGO_FILENAME);
 		btn.appendChild(img);
+
+		row.appendChild(hint);
+		row.appendChild(btn);
 		shadow.appendChild(style);
-		shadow.appendChild(btn);
+		shadow.appendChild(row);
 
 		btn.addEventListener("mousedown", (ev) => {
 			ev.preventDefault();
