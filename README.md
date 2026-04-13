@@ -54,7 +54,7 @@ While you **type**, the FAB **hides** and **reappears 1 second after you stop ty
 - **Options page** — choose **Bedrock** or **OpenAI**, store API key / region / model, pick **English style** (US / UK / AU). Saving runs a **quick connection check** before writing to storage; only the **active** provider’s credentials are updated (the other provider’s saved key is left intact).
 
 <!-- Screenshot: options page with provider cards -->
-<p align="center"><img src="docs/screenshots/Settings.png" alt="ClearDraft settings — provider and English style" width="560" /></p>
+<p align="center"><img src="docs/screenshots/settings.png" alt="ClearDraft settings — provider and English style" width="560" /></p>
 
 ### 4. Tech shape (high level)
 
