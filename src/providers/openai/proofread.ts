@@ -2,15 +2,18 @@ import {
 	ProofreadError,
 	type ProofreadResult,
 } from "../../core/providers/types";
+import {
+	buildProofreadSystemPrompt,
+	type EnglishVariant,
+} from "../../settings/english-variant";
 
 export type OpenAiProofreadConfig = {
+	englishVariant: EnglishVariant;
 	apiKey: string;
 	model: string;
 	/** Override for Azure OpenAI or proxies; default OpenAI API. */
 	baseUrl?: string;
 };
-
-const SYSTEM = `You are a proofreading assistant. Fix grammar, spelling, punctuation, and clarity. Preserve meaning and tone. Respond with ONLY the revised text—no quotes, no preamble, no explanation.`;
 
 const LOG_PREFIX = "[ClearDraft OpenAI]";
 
@@ -47,6 +50,7 @@ export async function proofreadWithOpenAi(
 
 	const base = (cfg.baseUrl ?? DEFAULT_BASE).replace(/\/$/, "");
 	const url = `${base}/chat/completions`;
+	const system = buildProofreadSystemPrompt(cfg.englishVariant);
 
 	const startedAt = performance.now();
 	console.log(`${LOG_PREFIX} chat/completions request`, {
@@ -67,7 +71,7 @@ export async function proofreadWithOpenAi(
 			body: JSON.stringify({
 				model: cfg.model,
 				messages: [
-					{ role: "system", content: SYSTEM },
+					{ role: "system", content: system },
 					{ role: "user", content: trimmed },
 				],
 				max_tokens: 4096,

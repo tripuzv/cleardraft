@@ -5,15 +5,18 @@ import {
 } from "../../src/settings/model-options";
 import { providers, type ProviderId } from "../../src/settings/providers";
 import {
+	isEnglishVariant,
+	DEFAULT_ENGLISH_VARIANT,
+} from "../../src/settings/english-variant";
+import {
+	type ExtensionSettings,
 	DEFAULT_BEDROCK_MODEL_ID,
 	DEFAULT_OPENAI_MODEL,
 	DEFAULT_REGION,
 	defaultExtensionSettings,
 } from "../../src/settings/schema";
-import {
-	loadExtensionSettings,
-	saveExtensionSettings,
-} from "../../src/settings/storage";
+import type { VerifySettingsResponse } from "../../src/messaging/protocol";
+import { loadExtensionSettings } from "../../src/settings/storage";
 import "./options.css";
 
 function bindProviderRadioValues() {
@@ -35,8 +38,11 @@ const bedrockModelId = document.querySelector<HTMLSelectElement>("#bedrock-model
 
 const openaiApiKey = document.querySelector<HTMLInputElement>("#openai-api-key");
 const openaiModel = document.querySelector<HTMLSelectElement>("#openai-model");
+const englishVariantSelect =
+	document.querySelector<HTMLSelectElement>("#english-variant");
 
 const status = document.querySelector<HTMLParagraphElement>("#status");
+const submitBtn = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
 
 function getSelectedProvider(): ProviderId {
 	const checked = form?.querySelector<HTMLInputElement>(
@@ -60,13 +66,28 @@ function syncPanels() {
 	if (openaiPanel) openaiPanel.hidden = p !== providers.openai;
 }
 
+/** Clear save / verify feedback when switching provider tabs (stale errors are misleading). */
+function clearStatusMessage() {
+	if (!status) return;
+	status.textContent = "";
+	status.removeAttribute("data-ok");
+}
+
 form?.querySelectorAll('input[name="activeProvider"]').forEach((el) => {
-	el.addEventListener("change", syncPanels);
+	el.addEventListener("change", () => {
+		clearStatusMessage();
+		syncPanels();
+	});
 });
 
-async function hydrate() {
-	const s = await loadExtensionSettings();
+function applySettingsToForm(s: ExtensionSettings) {
 	setProviderRadios(s.activeProvider);
+
+	if (englishVariantSelect) {
+		englishVariantSelect.value = isEnglishVariant(s.englishVariant)
+			? s.englishVariant
+			: DEFAULT_ENGLISH_VARIANT;
+	}
 
 	if (bedrockApiKey) bedrockApiKey.value = s[providers.bedrock].apiKey;
 	if (region) region.value = s[providers.bedrock].region || DEFAULT_REGION;
@@ -90,6 +111,11 @@ async function hydrate() {
 	syncPanels();
 }
 
+async function hydrate() {
+	const s = await loadExtensionSettings();
+	applySettingsToForm(s);
+}
+
 void hydrate();
 
 form?.addEventListener("submit", async (e) => {
@@ -97,6 +123,11 @@ form?.addEventListener("submit", async (e) => {
 
 	const next = defaultExtensionSettings();
 	next.activeProvider = getSelectedProvider();
+
+	const variantRaw = englishVariantSelect?.value ?? "";
+	next.englishVariant = isEnglishVariant(variantRaw)
+		? variantRaw
+		: DEFAULT_ENGLISH_VARIANT;
 
 	next[providers.bedrock].apiKey = bedrockApiKey?.value.trim() ?? "";
 	next[providers.bedrock].region = region?.value.trim() || DEFAULT_REGION;
@@ -107,11 +138,31 @@ form?.addEventListener("submit", async (e) => {
 	next[providers.openai].model =
 		openaiModel?.value.trim() || DEFAULT_OPENAI_MODEL;
 
+	if (submitBtn) submitBtn.disabled = true;
+	if (status) {
+		status.textContent = "Checking connection…";
+		status.dataset.ok = "pending";
+	}
+
 	try {
-		await saveExtensionSettings(next);
+		const response = (await chrome.runtime.sendMessage({
+			type: "CLEARDRAFT_VERIFY_SETTINGS",
+			settings: next,
+		})) as VerifySettingsResponse | undefined;
+
 		if (status) {
-			status.textContent = "Saved.";
-			status.dataset.ok = "1";
+			if (!response) {
+				status.textContent = "No response from extension.";
+				status.dataset.ok = "0";
+			} else if (response.ok) {
+				status.textContent = "Saved. Connection OK.";
+				status.dataset.ok = "1";
+				const stored = await loadExtensionSettings();
+				applySettingsToForm(stored);
+			} else {
+				status.textContent = response.message;
+				status.dataset.ok = "0";
+			}
 		}
 	} catch (err) {
 		if (status) {
@@ -119,5 +170,7 @@ form?.addEventListener("submit", async (e) => {
 				err instanceof Error ? err.message : "Could not save settings.";
 			status.dataset.ok = "0";
 		}
+	} finally {
+		if (submitBtn) submitBtn.disabled = false;
 	}
 });

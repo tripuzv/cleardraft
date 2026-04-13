@@ -7,16 +7,21 @@
   </head>
   <body>
     <div class="popup">
-      <h1>ClearDraft</h1>
+      <header class="popup-header">
+        <p class="popup-eyebrow">Proofread</p>
+        <h1>ClearDraft</h1>
+      </header>
 
-      <label class="field-label" for="draft-input">Text to proofread</label>
-      <textarea
-        id="draft-input"
-        class="draft-input"
-        rows="6"
-        placeholder="Paste or type text here…"
-        spellcheck="true"
-      ></textarea>
+      <div class="surface">
+        <label class="field-label" for="draft-input">Text to proofread</label>
+        <textarea
+          id="draft-input"
+          class="draft-input"
+          rows="6"
+          placeholder="Paste or type text here…"
+          spellcheck="true"
+        ></textarea>
+      </div>
 
       <div class="row">
         <button type="button" id="proofread-btn" class="btn-primary">
@@ -27,22 +32,25 @@
       <p id="popup-status" class="status" aria-live="polite"></p>
 
       <div id="result-block" class="result-block" hidden>
-        <label class="field-label" for="draft-output">Revised</label>
-        <textarea
-          id="draft-output"
-          class="draft-output"
-          readonly
-          rows="6"
-          spellcheck="false"
-        ></textarea>
+        <div class="surface">
+          <label class="field-label" for="draft-output">Revised</label>
+          <textarea
+            id="draft-output"
+            class="draft-output"
+            readonly
+            rows="6"
+            spellcheck="false"
+          ></textarea>
+        </div>
         <button type="button" id="copy-revised" class="btn-secondary">
           Copy revised text
         </button>
       </div>
 
       <p class="hint">
-        On a web page you can also select text, right-click, and choose
-        <strong>Proofread with ClearDraft</strong>.
+        Select text → right-click →
+        <strong>Proofread with ClearDraft</strong>. In inputs, use the
+        floating proofread button.
       </p>
 
       <button type="button" id="open-settings" class="btn-secondary">

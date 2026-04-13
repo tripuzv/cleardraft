@@ -1,0 +1,42 @@
+/**
+ * Shared extension UI theme (options + popup). Light, high-contrast surfaces.
+ */
+:root {
+	color-scheme: light;
+
+	--cd-bg-page-accent: linear-gradient(
+		165deg,
+		#e8f0ff 0%,
+		#f2f5fb 42%,
+		#eef2f9 100%
+	);
+	--cd-bg-surface: #ffffff;
+	--cd-bg-muted: #f1f5f9;
+	--cd-bg-input: #fafbfc;
+
+	--cd-text: #0f172a;
+	--cd-text-secondary: #475569;
+	--cd-text-muted: #64748b;
+
+	--cd-border: #e2e8f0;
+	--cd-border-focus: #3b5bfd;
+
+	--cd-accent: #3b5bfd;
+	--cd-accent-hover: #2f4cf0;
+	--cd-accent-muted: rgba(59, 91, 253, 0.12);
+
+	--cd-focus-ring: 0 0 0 3px rgba(59, 91, 253, 0.28);
+
+	--cd-success: #047857;
+	--cd-error: #dc2626;
+
+	--cd-radius-sm: 8px;
+	--cd-radius-md: 12px;
+	--cd-radius-lg: 16px;
+
+	--cd-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+	--cd-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06),
+		0 12px 40px rgba(15, 23, 42, 0.06);
+
+	--cd-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

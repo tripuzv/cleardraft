@@ -1,3 +1,4 @@
+import { isEnglishVariant } from "./english-variant";
 import {
 	defaultExtensionSettings,
 	extensionSettingsSchema,
@@ -26,7 +27,12 @@ function mergeWithDefaults(
 		isRecord(raw[providers.openai]) ? raw[providers.openai] : {}
 	) as Record<string, unknown>;
 
+	const englishVariant = isEnglishVariant(raw.englishVariant)
+		? raw.englishVariant
+		: defaults.englishVariant;
+
 	const candidate: ExtensionSettings = {
+		englishVariant,
 		activeProvider: active,
 		[providers.bedrock]: {
 			apiKey:
@@ -55,6 +61,31 @@ function mergeWithDefaults(
 	};
 
 	return extensionSettingsSchema.parse(candidate);
+}
+
+/**
+ * After a successful connection test, persist only the **active** provider’s
+ * fields from the form. The inactive provider keeps whatever was already stored
+ * so bad drafts in hidden fields are never written.
+ */
+export function mergePersistedWithVerifiedActiveProvider(
+	previous: ExtensionSettings,
+	verifiedForm: ExtensionSettings,
+): ExtensionSettings {
+	const active = verifiedForm.activeProvider;
+	const merged: ExtensionSettings = {
+		englishVariant: verifiedForm.englishVariant,
+		activeProvider: active,
+		[providers.bedrock]:
+			active === providers.bedrock
+				? verifiedForm[providers.bedrock]
+				: previous[providers.bedrock],
+		[providers.openai]:
+			active === providers.openai
+				? verifiedForm[providers.openai]
+				: previous[providers.openai],
+	};
+	return extensionSettingsSchema.parse(merged);
 }
 
 export async function loadExtensionSettings(): Promise<ExtensionSettings> {

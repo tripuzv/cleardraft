@@ -3,15 +3,18 @@ import {
 	ProofreadError,
 	type ProofreadResult,
 } from "../../core/providers/types";
+import {
+	buildProofreadSystemPrompt,
+	type EnglishVariant,
+} from "../../settings/english-variant";
 import { createBedrockClient } from "../bedrock.client";
 
 export type BedrockProofreadConfig = {
+	englishVariant: EnglishVariant;
 	region: string;
 	apiKey: string;
 	modelId: string;
 };
-
-const SYSTEM = `You are a proofreading assistant. Fix grammar, spelling, punctuation, and clarity. Preserve meaning and tone. Respond with ONLY the revised text—no quotes, no preamble, no explanation.`;
 
 const LOG_PREFIX = "[ClearDraft Bedrock]";
 
@@ -44,6 +47,8 @@ export async function proofreadWithBedrock(
 		auth: { type: "apiKey", apiKey: cfg.apiKey },
 	});
 
+	const system = buildProofreadSystemPrompt(cfg.englishVariant);
+
 	let response;
 	try {
 		const startedAt = performance.now();
@@ -58,7 +63,7 @@ export async function proofreadWithBedrock(
 			response = await client.send(
 				new ConverseCommand({
 					modelId: cfg.modelId,
-					system: [{ text: SYSTEM }],
+					system: [{ text: system }],
 					messages: [
 						{
 							role: "user",

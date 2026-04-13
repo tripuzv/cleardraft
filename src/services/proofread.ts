@@ -9,6 +9,7 @@ export async function runProofread(text: string) {
 
 	if (settings.activeProvider === providers.bedrock) {
 		return proofreadWithBedrock(text, {
+			englishVariant: settings.englishVariant,
 			region: settings[providers.bedrock].region,
 			apiKey: settings[providers.bedrock].apiKey,
 			modelId: settings[providers.bedrock].modelId,
@@ -17,6 +18,7 @@ export async function runProofread(text: string) {
 
 	if (settings.activeProvider === providers.openai) {
 		return proofreadWithOpenAi(text, {
+			englishVariant: settings.englishVariant,
 			apiKey: settings[providers.openai].apiKey,
 			model: settings[providers.openai].model,
 		});
