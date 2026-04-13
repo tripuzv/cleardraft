@@ -74,15 +74,16 @@ export class InputEligibilityEvaluator {
 	}
 
 	/**
-	 * Whether the FAB may appear (field looks like prose editing). Does not inspect draft length —
-	 * empty or short text is allowed so users see the button and get feedback on click.
+	 * Structural/metadata gate only (field type, size, blocklists, etc.).
+	 * FAB visibility also requires {@link passesTextContentHeuristics} — see {@link isEligibleForProofreading}.
 	 */
 	isEligibleForFloatingAction(element: HTMLElement): boolean {
 		return this.passesFieldGates(element);
 	}
 
 	/**
-	 * Full MVP gate before calling the proofread API (length, whitespace, “natural language” hints).
+	 * Field is OK and the draft has enough words / punctuation for proofread.
+	 * Used for FAB visibility (after typing) and before calling the proofread API.
 	 */
 	isEligibleForProofreading(element: HTMLElement): boolean {
 		if (!this.passesFieldGates(element)) return false;
