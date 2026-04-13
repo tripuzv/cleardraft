@@ -210,7 +210,6 @@ export class FloatingActionButtonWidget {
 		return document.getElementById(this.deps.hostConfig.fabHostId);
 	}
 
-	/** Position/size only (does not show the host). */
 	private syncFabHostGeometry(): void {
 		if (!this.trackedEditable || !this.fabHost) return;
 		const rect = this.trackedEditable.getBoundingClientRect();

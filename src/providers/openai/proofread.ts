@@ -12,7 +12,7 @@ export type OpenAiProofreadConfig = {
 	englishVariant: EnglishVariant;
 	apiKey: string;
 	model: string;
-	/** Override for Azure OpenAI or proxies; default OpenAI API. */
+	/** Non-default API base (Azure OpenAI, proxy, etc.). */
 	baseUrl?: string;
 };
 
@@ -30,9 +30,6 @@ type ChatCompletionJson = {
 	error?: { message?: string };
 };
 
-/**
- * Proofreading via OpenAI Chat Completions (Bearer API key).
- */
 export async function proofreadWithOpenAi(
 	text: string,
 	cfg: OpenAiProofreadConfig,

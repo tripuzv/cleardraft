@@ -7,9 +7,6 @@ import { ResultOverlayModal } from "./overlay/ResultOverlayModal";
 import type { ContentHostConfiguration } from "./types/content-hosts.types";
 import { FloatingActionPolicy } from "./visibility/FloatingActionPolicy";
 
-/**
- * Wires floating action, eligibility, proofread messaging, and result overlay for the content script.
- */
 export class ClearDraftContentApp {
 	readonly policy: FloatingActionPolicy;
 

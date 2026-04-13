@@ -1,6 +1,5 @@
 import DiffMatchPatch from "diff-match-patch";
 
-/** diff-match-patch op codes */
 const DIFF_DELETE = -1;
 const DIFF_INSERT = 1;
 

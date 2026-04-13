@@ -1,6 +1,3 @@
-/**
- * FAB look: transparent SVG + button fill + filters + entrance / hint animations.
- */
 export const FLOATING_ACTION_SHADOW_STYLES = `
     * { box-sizing: border-box; }
 

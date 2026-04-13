@@ -1,8 +1,6 @@
 /**
- * Read/write plain text on supported editable targets (input, textarea, contenteditable root).
- *
- * Uses tagName + property reads instead of `instanceof HTMLTextAreaElement` so reading `.value`
- * still works when DOM nodes come from another JS realm (e.g. some iframe / embedding cases).
+ * Uses tagName + `.value` reads instead of `instanceof` so text still reads when nodes
+ * come from another JS realm (e.g. some iframe embedding setups).
  */
 export class EditableField {
 	static extractText(element: HTMLElement): string {

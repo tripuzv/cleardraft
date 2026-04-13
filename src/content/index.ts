@@ -1,4 +1,3 @@
-/** Public surface for content-script domain logic (import from `src/content/...`). */
 export { ClearDraftContentApp } from "./ClearDraftContentApp";
 export { DEFAULT_CONTENT_HOST_IDS } from "./constants/content-hosts";
 export { EditableField } from "./field/EditableField";

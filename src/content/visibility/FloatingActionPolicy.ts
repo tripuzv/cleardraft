@@ -1,6 +1,3 @@
-/**
- * Controls global FAB visibility policy (feature flag + result modal obscuring the page).
- */
 export class FloatingActionPolicy {
 	private floatingActionGloballyEnabled = true;
 
@@ -22,9 +19,6 @@ export class FloatingActionPolicy {
 		return this.resultOverlayOpen;
 	}
 
-	/**
-	 * Whether the FAB may be visible (policy only — not field eligibility).
-	 */
 	shouldShowFloatingButton(): boolean {
 		if (!this.floatingActionGloballyEnabled) return false;
 		if (this.resultOverlayOpen) return false;
