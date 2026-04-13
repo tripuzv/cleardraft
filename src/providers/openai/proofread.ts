@@ -4,6 +4,7 @@ import {
 } from "../../core/providers/types";
 import {
 	buildProofreadSystemPrompt,
+	buildProofreadUserMessage,
 	type EnglishVariant,
 } from "../../settings/english-variant";
 
@@ -51,6 +52,7 @@ export async function proofreadWithOpenAi(
 	const base = (cfg.baseUrl ?? DEFAULT_BASE).replace(/\/$/, "");
 	const url = `${base}/chat/completions`;
 	const system = buildProofreadSystemPrompt(cfg.englishVariant);
+	const userContent = buildProofreadUserMessage(trimmed);
 
 	const startedAt = performance.now();
 	console.log(`${LOG_PREFIX} chat/completions request`, {
@@ -72,10 +74,10 @@ export async function proofreadWithOpenAi(
 				model: cfg.model,
 				messages: [
 					{ role: "system", content: system },
-					{ role: "user", content: trimmed },
+					{ role: "user", content: userContent },
 				],
 				max_tokens: 4096,
-				temperature: 0.2,
+				temperature: 0.1,
 			}),
 		});
 	} catch (e) {

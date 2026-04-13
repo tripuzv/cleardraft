@@ -8,11 +8,15 @@ import {
 import { FAB_HINT_TEXT, FLOATING_ACTION_SHADOW_STYLES } from "./floating-action.styles";
 
 export class FloatingActionButtonWidget {
+	private static readonly FAB_TYPING_IDLE_MS = 500;
+
 	private trackedEditable: HTMLElement | null = null;
 
 	private fabHost: HTMLElement | null = null;
 
 	private hideFabTimeout: ReturnType<typeof setTimeout> | undefined;
+
+	private fabAfterTypingTimeout: ReturnType<typeof setTimeout> | undefined;
 
 	private repositionBound = false;
 
@@ -20,6 +24,10 @@ export class FloatingActionButtonWidget {
 
 	getTrackedElement(): HTMLElement | null {
 		return this.trackedEditable;
+	}
+
+	getPopoverAnchorRect(): DOMRect | null {
+		return this.trackedEditable?.getBoundingClientRect() ?? null;
 	}
 
 	attachListeners(root: Document | HTMLElement = document): void {
@@ -70,6 +78,11 @@ export class FloatingActionButtonWidget {
 			return;
 		}
 
+		const overlayHost = document.getElementById(this.deps.hostConfig.overlayHostId);
+		if (related instanceof Node && overlayHost?.shadowRoot?.contains(related)) {
+			return;
+		}
+
 		this.scheduleHideFloatingButton();
 	};
 
@@ -78,15 +91,26 @@ export class FloatingActionButtonWidget {
 		const tgt = ev.target;
 		if (!(tgt instanceof Node)) return;
 		if (
-			tgt === this.trackedEditable ||
-			this.trackedEditable.contains(tgt)
+			tgt !== this.trackedEditable &&
+			!this.trackedEditable.contains(tgt)
 		) {
-			this.updateFabForEligibilityAndLayout();
+			return;
 		}
+
+		clearTimeout(this.fabAfterTypingTimeout);
+		this.hideFabHostVisual();
+		this.syncFabHostGeometry();
+
+		this.fabAfterTypingTimeout = setTimeout(() => {
+			this.fabAfterTypingTimeout = undefined;
+			this.updateFabForEligibilityAndLayout();
+		}, FloatingActionButtonWidget.FAB_TYPING_IDLE_MS);
 	};
 
 	private trackStructuralEditable(element: HTMLElement): void {
 		clearTimeout(this.hideFabTimeout);
+		clearTimeout(this.fabAfterTypingTimeout);
+		this.fabAfterTypingTimeout = undefined;
 		this.trackedEditable = element;
 		this.ensureFabHost();
 		this.bindReposition();
@@ -95,6 +119,8 @@ export class FloatingActionButtonWidget {
 
 	private clearTracked(): void {
 		clearTimeout(this.hideFabTimeout);
+		clearTimeout(this.fabAfterTypingTimeout);
+		this.fabAfterTypingTimeout = undefined;
 		this.trackedEditable = null;
 		this.unbindReposition();
 		this.hideFabHostVisual();
@@ -102,6 +128,8 @@ export class FloatingActionButtonWidget {
 
 	private scheduleHideFloatingButton(): void {
 		clearTimeout(this.hideFabTimeout);
+		clearTimeout(this.fabAfterTypingTimeout);
+		this.fabAfterTypingTimeout = undefined;
 		this.hideFabTimeout = setTimeout(() => {
 			const host = this.fabHost ?? this.queryFabHost();
 			const ae = document.activeElement;
@@ -113,11 +141,16 @@ export class FloatingActionButtonWidget {
 
 	private onRepositionFab = (): void => {
 		if (
-			this.trackedEditable &&
-			document.contains(this.trackedEditable)
+			!this.trackedEditable ||
+			!document.contains(this.trackedEditable)
 		) {
-			this.updateFabForEligibilityAndLayout();
+			return;
 		}
+		this.syncFabHostGeometry();
+		if (this.fabAfterTypingTimeout !== undefined) {
+			return;
+		}
+		this.updateFabForEligibilityAndLayout();
 	};
 
 	private bindReposition(): void {
@@ -177,13 +210,13 @@ export class FloatingActionButtonWidget {
 		return document.getElementById(this.deps.hostConfig.fabHostId);
 	}
 
-	private positionFabHost(): void {
+	/** Position/size only (does not show the host). */
+	private syncFabHostGeometry(): void {
 		if (!this.trackedEditable || !this.fabHost) return;
 		const rect = this.trackedEditable.getBoundingClientRect();
 		const inset = 6;
 		const size = 32;
 		Object.assign(this.fabHost.style, {
-			display: "block",
 			top: `${rect.bottom - size - inset}px`,
 			left: `${rect.right - inset}px`,
 			transform: "translateX(-100%)",
@@ -191,6 +224,12 @@ export class FloatingActionButtonWidget {
 			maxWidth: `min(280px, calc(100vw - ${inset * 2}px))`,
 			height: "auto",
 		});
+	}
+
+	private positionFabHost(): void {
+		if (!this.trackedEditable || !this.fabHost) return;
+		this.syncFabHostGeometry();
+		this.fabHost.style.display = "block";
 	}
 
 	private updateFabForEligibilityAndLayout(): void {
@@ -251,6 +290,8 @@ export class FloatingActionButtonWidget {
 			ev.preventDefault();
 			ev.stopPropagation();
 			clearTimeout(this.hideFabTimeout);
+			clearTimeout(this.fabAfterTypingTimeout);
+			this.fabAfterTypingTimeout = undefined;
 		});
 
 		btn.addEventListener("click", (ev) => {

@@ -5,6 +5,7 @@ import {
 } from "../../core/providers/types";
 import {
 	buildProofreadSystemPrompt,
+	buildProofreadUserMessage,
 	type EnglishVariant,
 } from "../../settings/english-variant";
 import { createBedrockClient } from "../bedrock.client";
@@ -23,9 +24,6 @@ function debugPreview(text: string, max = 120): string {
 	return `${text.slice(0, max)}…`;
 }
 
-/**
- * Runs proofreading via Amazon Bedrock (Bearer API key).
- */
 export async function proofreadWithBedrock(
 	text: string,
 	cfg: BedrockProofreadConfig,
@@ -48,6 +46,7 @@ export async function proofreadWithBedrock(
 	});
 
 	const system = buildProofreadSystemPrompt(cfg.englishVariant);
+	const userContent = buildProofreadUserMessage(trimmed);
 
 	let response;
 	try {
@@ -67,12 +66,12 @@ export async function proofreadWithBedrock(
 					messages: [
 						{
 							role: "user",
-							content: [{ text: trimmed }],
+							content: [{ text: userContent }],
 						},
 					],
 					inferenceConfig: {
 						maxTokens: 4096,
-						temperature: 0.2,
+						temperature: 0.1,
 					},
 				}),
 			);
