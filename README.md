@@ -1,6 +1,6 @@
 # ClearDraft
 
-**Proofread anywhere you write** — a browser extension that brings Grammarly-style assistance to text fields and selections, powered by **your** [Amazon Bedrock](https://aws.amazon.com/bedrock/) or [OpenAI](https://openai.com/) API keys. No middleman server: requests go straight from your browser to the provider you configure.
+**Proofread anywhere you write** — a browser extension that brings assistance to text fields and selections, powered by **your** [Amazon Bedrock](https://aws.amazon.com/bedrock/) or [OpenAI](https://openai.com/) API keys. No middleman server: requests go straight from your browser to the provider you configure.
 
 **Author:** [Vitalii Trypuz](https://github.com/tripuzv) · `bazooka.coder`
 
@@ -17,7 +17,7 @@
 
 - **Bring-your-own-key (BYOK)** — API keys and settings live in `chrome.storage.local` on **your** machine only.
 - **Works where you type** — floating action on eligible inputs, plus **right-click → Proofread with ClearDraft** on any selected text.
-- **Transparent edits** — review changes in a **Grammarly-style popover** with an inline **diff** (strikethrough / emphasis) built with `diff-match-patch`.
+- **Transparent edits** — review changes in a **popover** with an inline **diff** (strikethrough / emphasis) built with `diff-match-patch`.
 - **English variants** — American, British, or Australian English in the proofreading prompt.
 - **Open source** — inspect the code, fork it, extend it.
 

@@ -1,6 +1,4 @@
-/**
- * Grammarly-style floating popover (shadow DOM). Light theme aligned with extension UI.
- */
+
 export const RESULT_OVERLAY_SHADOW_STYLES = `
     :host {
       --cd-bg-surface: #ffffff;

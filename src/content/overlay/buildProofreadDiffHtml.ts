@@ -12,9 +12,6 @@ function escapeHtml(s: string): string {
 		.replace(/"/g, "&quot;");
 }
 
-/**
- * Inline diff HTML: deleted spans (strikethrough) + inserted spans (bold), Grammarly-style.
- */
 export function buildProofreadDiffHtml(original: string, revised: string): string {
 	const dmp = new DiffMatchPatch();
 	const diffs = dmp.diff_main(original, revised);
