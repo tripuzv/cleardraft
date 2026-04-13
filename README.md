@@ -10,10 +10,6 @@
 
 *Before publishing, replace `PLACEHOLDER_ITEM_ID` with your real item ID from the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Until the listing is live, install from source — see [Development](#development).*
 
-<p align="center">
-  <!-- Screenshot: hero — FAB + popover on a textarea (light UI) -->
-  <img src="docs/screenshots/hero.png" alt="ClearDraft proofreading a textarea" width="720" />
-</p>
 
 ---
 
@@ -34,7 +30,7 @@
 When you focus an eligible field (e.g. `<textarea>`, text `<input>`, many `contenteditable` regions), ClearDraft shows a small floating control. Eligibility follows sensible rules (form context, minimum text length, etc.) so the button does not spam every pixel on the page.
 
 <!-- Screenshot: FAB bottom-right of a focused textarea -->
-<p align="center"><img src="docs/screenshots/fab-field.png" alt="FAB anchored to a text field" width="560" /></p>
+<p align="center"><img src="docs/screenshots/anchor.png" alt="FAB anchored to a text field" width="560" /></p>
 
 While you **type**, the FAB **hides** and **reappears 1 second after you stop typing**, so the UI stays calm during composition.
 
@@ -46,7 +42,7 @@ While you **type**, the FAB **hides** and **reappears 1 second after you stop ty
 4. If the model returns **no changes**, you get a short **“all good”** message instead of a pointless diff.
 
 <!-- Screenshot: popover with diff (strikethrough + bold inserts) -->
-<p align="center"><img src="docs/screenshots/popover-diff.png" alt="Review suggestion popover with inline diff" width="420" /></p>
+<p align="center"><img src="docs/screenshots/revised.png" alt="Review suggestion popover with inline diff" width="420" /></p>
 
 ### 3. Popup & settings
 
@@ -54,7 +50,7 @@ While you **type**, the FAB **hides** and **reappears 1 second after you stop ty
 - **Options page** — choose **Bedrock** or **OpenAI**, store API key / region / model, pick **English style** (US / UK / AU). Saving runs a **quick connection check** before writing to storage; only the **active** provider’s credentials are updated (the other provider’s saved key is left intact).
 
 <!-- Screenshot: options page with provider cards -->
-<p align="center"><img src="docs/screenshots/settings.png" alt="ClearDraft settings — provider and English style" width="560" /></p>
+<p align="center"><img src="docs/screenshots/options.png" alt="ClearDraft settings — provider and English style" width="420" /></p>
 
 ### 4. Tech shape (high level)
 
