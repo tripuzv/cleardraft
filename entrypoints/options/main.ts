@@ -5,6 +5,10 @@ import {
 } from "../../src/settings/model-options";
 import { providers, type ProviderId } from "../../src/settings/providers";
 import {
+	isEnglishVariant,
+	DEFAULT_ENGLISH_VARIANT,
+} from "../../src/settings/english-variant";
+import {
 	type ExtensionSettings,
 	DEFAULT_BEDROCK_MODEL_ID,
 	DEFAULT_OPENAI_MODEL,
@@ -34,6 +38,8 @@ const bedrockModelId = document.querySelector<HTMLSelectElement>("#bedrock-model
 
 const openaiApiKey = document.querySelector<HTMLInputElement>("#openai-api-key");
 const openaiModel = document.querySelector<HTMLSelectElement>("#openai-model");
+const englishVariantSelect =
+	document.querySelector<HTMLSelectElement>("#english-variant");
 
 const status = document.querySelector<HTMLParagraphElement>("#status");
 const submitBtn = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -77,6 +83,12 @@ form?.querySelectorAll('input[name="activeProvider"]').forEach((el) => {
 function applySettingsToForm(s: ExtensionSettings) {
 	setProviderRadios(s.activeProvider);
 
+	if (englishVariantSelect) {
+		englishVariantSelect.value = isEnglishVariant(s.englishVariant)
+			? s.englishVariant
+			: DEFAULT_ENGLISH_VARIANT;
+	}
+
 	if (bedrockApiKey) bedrockApiKey.value = s[providers.bedrock].apiKey;
 	if (region) region.value = s[providers.bedrock].region || DEFAULT_REGION;
 	if (bedrockModelId) {
@@ -111,6 +123,11 @@ form?.addEventListener("submit", async (e) => {
 
 	const next = defaultExtensionSettings();
 	next.activeProvider = getSelectedProvider();
+
+	const variantRaw = englishVariantSelect?.value ?? "";
+	next.englishVariant = isEnglishVariant(variantRaw)
+		? variantRaw
+		: DEFAULT_ENGLISH_VARIANT;
 
 	next[providers.bedrock].apiKey = bedrockApiKey?.value.trim() ?? "";
 	next[providers.bedrock].region = region?.value.trim() || DEFAULT_REGION;

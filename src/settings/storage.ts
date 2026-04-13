@@ -1,3 +1,4 @@
+import { isEnglishVariant } from "./english-variant";
 import {
 	defaultExtensionSettings,
 	extensionSettingsSchema,
@@ -26,7 +27,12 @@ function mergeWithDefaults(
 		isRecord(raw[providers.openai]) ? raw[providers.openai] : {}
 	) as Record<string, unknown>;
 
+	const englishVariant = isEnglishVariant(raw.englishVariant)
+		? raw.englishVariant
+		: defaults.englishVariant;
+
 	const candidate: ExtensionSettings = {
+		englishVariant,
 		activeProvider: active,
 		[providers.bedrock]: {
 			apiKey:
@@ -68,6 +74,7 @@ export function mergePersistedWithVerifiedActiveProvider(
 ): ExtensionSettings {
 	const active = verifiedForm.activeProvider;
 	const merged: ExtensionSettings = {
+		englishVariant: verifiedForm.englishVariant,
 		activeProvider: active,
 		[providers.bedrock]:
 			active === providers.bedrock

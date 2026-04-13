@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_ENGLISH_VARIANT, englishVariantSchema } from "./english-variant";
 import { providers, PROVIDER_IDS, type ProviderId } from "./providers";
 
 const bedrockSettingsSchema = z.object({
@@ -14,12 +15,16 @@ const openaiSettingsSchema = z.object({
 
 /** Persisted in `chrome.storage.local`. */
 export const extensionSettingsSchema = z.object({
+	/** Spelling and usage conventions for proofreading (all providers). */
+	englishVariant: englishVariantSchema,
 	activeProvider: z.enum(PROVIDER_IDS),
 	[providers.bedrock]: bedrockSettingsSchema,
 	[providers.openai]: openaiSettingsSchema,
 });
 
 export type ExtensionSettings = z.infer<typeof extensionSettingsSchema>;
+
+export type { EnglishVariant } from "./english-variant";
 
 /** @deprecated Use `ProviderId` from `./providers` */
 export type AiProviderId = ProviderId;
@@ -32,6 +37,7 @@ export const DEFAULT_OPENAI_MODEL = "gpt-4o-mini";
 
 export function defaultExtensionSettings(): ExtensionSettings {
 	return {
+		englishVariant: DEFAULT_ENGLISH_VARIANT,
 		activeProvider: providers.bedrock,
 		[providers.bedrock]: {
 			apiKey: "",
