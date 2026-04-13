@@ -1,3 +1,4 @@
+import { FAB_LOGO_FILENAME } from "../constants/fab-assets";
 import { EditableField } from "../field/EditableField";
 import type { FloatingActionButtonWidgetDeps } from "../types/fab-widget.types";
 import { FLOATING_ACTION_SHADOW_STYLES } from "./floating-action.styles";
@@ -191,8 +192,12 @@ export class FloatingActionButtonWidget {
 		style.textContent = FLOATING_ACTION_SHADOW_STYLES;
 		const btn = document.createElement("button");
 		btn.type = "button";
-		btn.textContent = "CD";
 		btn.title = "ClearDraft";
+		const img = document.createElement("img");
+		img.alt = "";
+		img.setAttribute("role", "presentation");
+		img.src = chrome.runtime.getURL(FAB_LOGO_FILENAME);
+		btn.appendChild(img);
 		shadow.appendChild(style);
 		shadow.appendChild(btn);
 
