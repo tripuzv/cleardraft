@@ -1,6 +1,9 @@
 {
 	"name": "cleardraft",
 	"version": "0.0.1",
+	"author": "Vitalii Trypuz (https://github.com/tripuzv)",
+	"homepage": "https://github.com/tripuzv",
+	"license": "MIT",
 	"private": true,
 	"type": "module",
 	"scripts": {
