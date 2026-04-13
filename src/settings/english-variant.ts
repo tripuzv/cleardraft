@@ -24,7 +24,7 @@ const LOCALE_INSTRUCTION: Record<EnglishVariant, string> = {
 export function buildProofreadSystemPrompt(
 	englishVariant: EnglishVariant,
 ): string {
-	return `You are a proofreading assistant. ${LOCALE_INSTRUCTION[englishVariant]} Fix grammar, spelling, punctuation, and clarity to match this English variant. Preserve meaning and tone. Respond with ONLY the revised text—no quotes, no preamble, no explanation.`;
+	return `You are a proofreading assistant. ${LOCALE_INSTRUCTION[englishVariant]} Fix grammar, spelling, punctuation, and clarity to match this English variant. Prefer minimal edits: change only what is necessary and keep unchanged sentences and phrasing where they are already correct, so differences from the original are easy to see. Preserve meaning and tone. Respond with ONLY the revised full text—no quotes, no preamble, no explanation, no labels.`;
 }
 
 export function isEnglishVariant(value: unknown): value is EnglishVariant {

@@ -22,6 +22,11 @@ export class FloatingActionButtonWidget {
 		return this.trackedEditable;
 	}
 
+	/** Anchor for the proofread popover (field bounds; works while FAB is hidden). */
+	getPopoverAnchorRect(): DOMRect | null {
+		return this.trackedEditable?.getBoundingClientRect() ?? null;
+	}
+
 	attachListeners(root: Document | HTMLElement = document): void {
 		root.addEventListener("focusin", this.onFocusIn, true);
 		root.addEventListener("focusout", this.onFocusOut, true);
@@ -67,6 +72,11 @@ export class FloatingActionButtonWidget {
 		}
 		const host = this.fabHost ?? this.queryFabHost();
 		if (related instanceof Node && host?.shadowRoot?.contains(related)) {
+			return;
+		}
+
+		const overlayHost = document.getElementById(this.deps.hostConfig.overlayHostId);
+		if (related instanceof Node && overlayHost?.shadowRoot?.contains(related)) {
 			return;
 		}
 

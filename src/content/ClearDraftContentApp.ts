@@ -38,6 +38,8 @@ export class ClearDraftContentApp {
 				this.floatingHandle.widget?.getTrackedElement() ?? null,
 			restoreFabLayout: () =>
 				this.floatingHandle.widget?.restoreAfterOverlayClosed(),
+			getPopoverAnchor: () =>
+				this.floatingHandle.widget?.getPopoverAnchorRect() ?? null,
 		});
 
 		this.floatingHandle.widget = new FloatingActionButtonWidget({
