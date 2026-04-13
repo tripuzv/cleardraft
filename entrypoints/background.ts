@@ -2,8 +2,13 @@ import { ProofreadError } from "../src/core/providers/types";
 import type {
 	PopupProofreadRequest,
 	PopupProofreadResponse,
+	VerifySettingsRequest,
+	VerifySettingsResponse,
 } from "../src/messaging/protocol";
+import { extensionSettingsSchema } from "../src/settings/schema";
+import { saveExtensionSettings } from "../src/settings/storage";
 import { runProofread } from "../src/services/proofread";
+import { verifyExtensionSettings } from "../src/services/verify-settings";
 import { defineBackground } from "wxt/utils/define-background";
 
 const MENU_ID = "cleardraft-proofread";
@@ -31,10 +36,34 @@ export default defineBackground(() => {
 
 	chrome.runtime.onMessage.addListener(
 		(
-			message: PopupProofreadRequest,
+			message: PopupProofreadRequest | VerifySettingsRequest,
 			_sender,
-			sendResponse: (r: PopupProofreadResponse) => void,
+			sendResponse: (r: PopupProofreadResponse | VerifySettingsResponse) => void,
 		) => {
+			if (message?.type === "CLEARDRAFT_VERIFY_SETTINGS") {
+				const parsed = extensionSettingsSchema.safeParse(message.settings);
+				if (!parsed.success) {
+					sendResponse({ ok: false, message: "Invalid settings." });
+					return true;
+				}
+
+				void verifyExtensionSettings(parsed.data)
+					.then(async () => {
+						await saveExtensionSettings(parsed.data);
+						sendResponse({ ok: true });
+					})
+					.catch((e) => {
+						const { message: msg, code } = formatProofreadError(e);
+						sendResponse({
+							ok: false,
+							message: code ? `${msg} (${code})` : msg,
+							code,
+						});
+					});
+
+				return true;
+			}
+
 			if (message?.type !== "CLEARDRAFT_PROOFREAD_POPUP") return;
 
 			const text = message.text.trim();

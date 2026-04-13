@@ -8,36 +8,43 @@
   </head>
   <body>
     <div class="page">
-      <h1>ClearDraft</h1>
-      <p class="lede">
-        Choose a provider and save your API key. Values are stored only in
-        <code>chrome.storage.local</code> on this profile.
-      </p>
+      <header class="page-header">
+        <h1>ClearDraft</h1>
+        <p class="page-subtitle">Connect an AI provider for proofreading.</p>
+      </header>
 
-      <form id="settings-form">
+      <aside class="privacy-callout" role="note">
+        Keys stay on this device in
+        <code>chrome.storage.local</code> for your current profile only.
+        Saving runs a quick connection check with the active provider before storing.
+      </aside>
+
+      <form id="settings-form" class="settings-card">
         <fieldset class="provider-fieldset">
           <legend>AI provider</legend>
-          <label class="radio">
-            <input
-              type="radio"
-              name="activeProvider"
-              id="provider-radio-bedrock"
-            />
-            Amazon Bedrock
-          </label>
-          <label class="radio">
-            <input
-              type="radio"
-              name="activeProvider"
-              id="provider-radio-openai"
-            />
-            OpenAI
-          </label>
+          <div class="provider-grid">
+            <label class="radio-card">
+              <input
+                type="radio"
+                name="activeProvider"
+                id="provider-radio-bedrock"
+              />
+              Amazon Bedrock
+            </label>
+            <label class="radio-card">
+              <input
+                type="radio"
+                name="activeProvider"
+                id="provider-radio-openai"
+              />
+              OpenAI
+            </label>
+          </div>
         </fieldset>
 
         <div id="bedrock-fields" class="provider-panel">
           <h2 class="panel-title">Bedrock</h2>
-          <label for="bedrock-api-key">API key</label>
+          <label class="field-label" for="bedrock-api-key">API key</label>
           <input
             id="bedrock-api-key"
             name="bedrockApiKey"
@@ -46,7 +53,7 @@
             placeholder="Bearer key from Bedrock console"
           />
 
-          <label for="region">AWS region</label>
+          <label class="field-label" for="region">AWS region</label>
           <input
             id="region"
             name="region"
@@ -55,13 +62,13 @@
             placeholder="us-east-1"
           />
 
-          <label for="bedrock-model">Model</label>
+          <label class="field-label" for="bedrock-model">Model</label>
           <select id="bedrock-model" name="bedrockModelId"></select>
         </div>
 
         <div id="openai-fields" class="provider-panel" hidden>
           <h2 class="panel-title">OpenAI</h2>
-          <label for="openai-api-key">API key</label>
+          <label class="field-label" for="openai-api-key">API key</label>
           <input
             id="openai-api-key"
             name="openaiApiKey"
@@ -70,14 +77,14 @@
             placeholder="sk-…"
           />
 
-          <label for="openai-model">Model</label>
+          <label class="field-label" for="openai-model">Model</label>
           <select id="openai-model" name="openaiModel"></select>
         </div>
 
         <div class="actions">
-          <button type="submit">Save</button>
+          <button type="submit">Save settings</button>
+          <p id="status" class="status" aria-live="polite"></p>
         </div>
-        <p id="status" class="status" aria-live="polite"></p>
       </form>
     </div>
 

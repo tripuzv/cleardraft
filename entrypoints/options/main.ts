@@ -10,10 +10,8 @@ import {
 	DEFAULT_REGION,
 	defaultExtensionSettings,
 } from "../../src/settings/schema";
-import {
-	loadExtensionSettings,
-	saveExtensionSettings,
-} from "../../src/settings/storage";
+import type { VerifySettingsResponse } from "../../src/messaging/protocol";
+import { loadExtensionSettings } from "../../src/settings/storage";
 import "./options.css";
 
 function bindProviderRadioValues() {
@@ -37,6 +35,7 @@ const openaiApiKey = document.querySelector<HTMLInputElement>("#openai-api-key")
 const openaiModel = document.querySelector<HTMLSelectElement>("#openai-model");
 
 const status = document.querySelector<HTMLParagraphElement>("#status");
+const submitBtn = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
 
 function getSelectedProvider(): ProviderId {
 	const checked = form?.querySelector<HTMLInputElement>(
@@ -60,8 +59,18 @@ function syncPanels() {
 	if (openaiPanel) openaiPanel.hidden = p !== providers.openai;
 }
 
+/** Clear save / verify feedback when switching provider tabs (stale errors are misleading). */
+function clearStatusMessage() {
+	if (!status) return;
+	status.textContent = "";
+	status.removeAttribute("data-ok");
+}
+
 form?.querySelectorAll('input[name="activeProvider"]').forEach((el) => {
-	el.addEventListener("change", syncPanels);
+	el.addEventListener("change", () => {
+		clearStatusMessage();
+		syncPanels();
+	});
 });
 
 async function hydrate() {
@@ -107,11 +116,29 @@ form?.addEventListener("submit", async (e) => {
 	next[providers.openai].model =
 		openaiModel?.value.trim() || DEFAULT_OPENAI_MODEL;
 
+	if (submitBtn) submitBtn.disabled = true;
+	if (status) {
+		status.textContent = "Checking connection…";
+		status.dataset.ok = "pending";
+	}
+
 	try {
-		await saveExtensionSettings(next);
+		const response = (await chrome.runtime.sendMessage({
+			type: "CLEARDRAFT_VERIFY_SETTINGS",
+			settings: next,
+		})) as VerifySettingsResponse | undefined;
+
 		if (status) {
-			status.textContent = "Saved.";
-			status.dataset.ok = "1";
+			if (!response) {
+				status.textContent = "No response from extension.";
+				status.dataset.ok = "0";
+			} else if (response.ok) {
+				status.textContent = "Saved. Connection OK.";
+				status.dataset.ok = "1";
+			} else {
+				status.textContent = response.message;
+				status.dataset.ok = "0";
+			}
 		}
 	} catch (err) {
 		if (status) {
@@ -119,5 +146,7 @@ form?.addEventListener("submit", async (e) => {
 				err instanceof Error ? err.message : "Could not save settings.";
 			status.dataset.ok = "0";
 		}
+	} finally {
+		if (submitBtn) submitBtn.disabled = false;
 	}
 });
