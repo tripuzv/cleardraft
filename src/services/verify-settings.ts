@@ -4,9 +4,6 @@ import { verifyOpenAiConnection } from "../providers/openai/verify-connection";
 import { providers } from "../settings/providers";
 import type { ExtensionSettings } from "../settings/schema";
 
-/**
- * Throws {@link ProofreadError} if the active provider cannot be reached with current credentials.
- */
 export async function verifyExtensionSettings(
 	settings: ExtensionSettings,
 ): Promise<void> {

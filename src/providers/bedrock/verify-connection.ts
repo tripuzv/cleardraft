@@ -11,9 +11,6 @@ export type BedrockVerifyConfig = {
 const PING_SYSTEM =
 	"You must reply with exactly the single word ok and nothing else.";
 
-/**
- * One minimal Converse call using the configured model (validates key, region, model access).
- */
 export async function verifyBedrockConnection(
 	cfg: BedrockVerifyConfig,
 ): Promise<void> {

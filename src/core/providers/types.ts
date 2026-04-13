@@ -1,6 +1,4 @@
-/** Result of a proofread pass (provider-agnostic for future backends). */
 export type ProofreadResult = {
-	/** Corrected / improved text. */
 	text: string;
 };
 

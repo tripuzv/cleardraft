@@ -13,9 +13,7 @@ const openaiSettingsSchema = z.object({
 	model: z.string().min(1),
 });
 
-/** Persisted in `chrome.storage.local`. */
 export const extensionSettingsSchema = z.object({
-	/** Spelling and usage conventions for proofreading (all providers). */
 	englishVariant: englishVariantSchema,
 	activeProvider: z.enum(PROVIDER_IDS),
 	[providers.bedrock]: bedrockSettingsSchema,

@@ -7,9 +7,6 @@ export type OpenAiVerifyConfig = {
 	baseUrl?: string;
 };
 
-/**
- * Lightweight auth check: list models (does not run chat / incur completion cost).
- */
 export async function verifyOpenAiConnection(
 	cfg: OpenAiVerifyConfig,
 ): Promise<void> {

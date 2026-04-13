@@ -1,7 +1,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "wxt";
-import { FAB_LOGO_FILENAME } from "./src/content/constants/fab-assets";
+import {
+	EXTENSION_TOOLBAR_ICONS,
+	FAB_LOGO_FILENAME,
+} from "./src/content/constants/fab-assets";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -24,8 +27,10 @@ export default defineConfig({
 		description: "Proofread selected text with Amazon Bedrock",
 		permissions: ["storage", "contextMenus"],
 		host_permissions: ["https://*/*"],
+		icons: { ...EXTENSION_TOOLBAR_ICONS },
 		action: {
 			default_title: "ClearDraft",
+			default_icon: { ...EXTENSION_TOOLBAR_ICONS },
 		},
 		web_accessible_resources: [
 			{

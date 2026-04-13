@@ -1,9 +1,6 @@
 import type { BedrockRuntimeClientConfig } from "@aws-sdk/client-bedrock-runtime";
 
-/**
- * IAM access key (SigV4). Use without `sessionToken` for long-lived access keys;
- * include `sessionToken` for short-lived credentials (STS, assumed roles, SSO, etc.).
- */
+/** SigV4 IAM; set `sessionToken` for STS / assumed-role / SSO credentials. */
 export type BedrockIamAuth = {
 	type: "iam";
 	accessKeyId: string;
@@ -11,9 +8,6 @@ export type BedrockIamAuth = {
 	sessionToken?: string;
 };
 
-/**
- * Bedrock console API key (`Authorization: Bearer`). Lifetime is defined when the key is created.
- */
 export type BedrockApiKeyAuth = {
 	type: "apiKey";
 	apiKey: string;

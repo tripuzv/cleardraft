@@ -73,18 +73,10 @@ export class InputEligibilityEvaluator {
 		return null;
 	}
 
-	/**
-	 * Structural/metadata gate only (field type, size, blocklists, etc.).
-	 * FAB visibility also requires {@link passesTextContentHeuristics} — see {@link isEligibleForProofreading}.
-	 */
 	isEligibleForFloatingAction(element: HTMLElement): boolean {
 		return this.passesFieldGates(element);
 	}
 
-	/**
-	 * Field is OK and the draft has enough words / punctuation for proofread.
-	 * Used for FAB visibility (after typing) and before calling the proofread API.
-	 */
 	isEligibleForProofreading(element: HTMLElement): boolean {
 		if (!this.passesFieldGates(element)) return false;
 		const text = EditableField.extractText(element);
@@ -128,7 +120,6 @@ export class InputEligibilityEvaluator {
 		return false;
 	}
 
-	/** Same gating as {@link passesFormScopedFieldRules} for early exit in {@link resolveTarget}. */
 	private passesFormScopedResolveRules(element: HTMLElement): boolean {
 		return this.passesFormScopedFieldRules(element);
 	}

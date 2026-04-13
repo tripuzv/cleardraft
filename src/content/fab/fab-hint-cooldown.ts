@@ -18,7 +18,5 @@ export async function shouldOfferFabHint(): Promise<boolean> {
 export async function recordFabHintShown(): Promise<void> {
 	try {
 		await chrome.storage.local.set({ [STORAGE_KEY]: Date.now() });
-	} catch {
-		/* ignore */
-	}
+	} catch {}
 }

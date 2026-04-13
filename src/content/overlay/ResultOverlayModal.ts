@@ -175,9 +175,7 @@ export class ResultOverlayModal {
 					setTimeout(() => {
 						btn.textContent = defaultLabel;
 					}, 1600);
-				} catch {
-					/* ignore */
-				}
+				} catch {}
 			});
 		}
 
