@@ -57,6 +57,30 @@ function mergeWithDefaults(
 	return extensionSettingsSchema.parse(candidate);
 }
 
+/**
+ * After a successful connection test, persist only the **active** provider’s
+ * fields from the form. The inactive provider keeps whatever was already stored
+ * so bad drafts in hidden fields are never written.
+ */
+export function mergePersistedWithVerifiedActiveProvider(
+	previous: ExtensionSettings,
+	verifiedForm: ExtensionSettings,
+): ExtensionSettings {
+	const active = verifiedForm.activeProvider;
+	const merged: ExtensionSettings = {
+		activeProvider: active,
+		[providers.bedrock]:
+			active === providers.bedrock
+				? verifiedForm[providers.bedrock]
+				: previous[providers.bedrock],
+		[providers.openai]:
+			active === providers.openai
+				? verifiedForm[providers.openai]
+				: previous[providers.openai],
+	};
+	return extensionSettingsSchema.parse(merged);
+}
+
 export async function loadExtensionSettings(): Promise<ExtensionSettings> {
 	const raw = await chrome.storage.local.get(STORAGE_KEY);
 	const blob = raw[STORAGE_KEY];

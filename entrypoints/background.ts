@@ -6,7 +6,11 @@ import type {
 	VerifySettingsResponse,
 } from "../src/messaging/protocol";
 import { extensionSettingsSchema } from "../src/settings/schema";
-import { saveExtensionSettings } from "../src/settings/storage";
+import {
+	loadExtensionSettings,
+	mergePersistedWithVerifiedActiveProvider,
+	saveExtensionSettings,
+} from "../src/settings/storage";
 import { runProofread } from "../src/services/proofread";
 import { verifyExtensionSettings } from "../src/services/verify-settings";
 import { defineBackground } from "wxt/utils/define-background";
@@ -47,9 +51,14 @@ export default defineBackground(() => {
 					return true;
 				}
 
-				void verifyExtensionSettings(parsed.data)
-					.then(async () => {
-						await saveExtensionSettings(parsed.data);
+				void loadExtensionSettings()
+					.then(async (previous) => {
+						await verifyExtensionSettings(parsed.data);
+						const merged = mergePersistedWithVerifiedActiveProvider(
+							previous,
+							parsed.data,
+						);
+						await saveExtensionSettings(merged);
 						sendResponse({ ok: true });
 					})
 					.catch((e) => {

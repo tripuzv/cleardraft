@@ -5,6 +5,7 @@ import {
 } from "../../src/settings/model-options";
 import { providers, type ProviderId } from "../../src/settings/providers";
 import {
+	type ExtensionSettings,
 	DEFAULT_BEDROCK_MODEL_ID,
 	DEFAULT_OPENAI_MODEL,
 	DEFAULT_REGION,
@@ -73,8 +74,7 @@ form?.querySelectorAll('input[name="activeProvider"]').forEach((el) => {
 	});
 });
 
-async function hydrate() {
-	const s = await loadExtensionSettings();
+function applySettingsToForm(s: ExtensionSettings) {
 	setProviderRadios(s.activeProvider);
 
 	if (bedrockApiKey) bedrockApiKey.value = s[providers.bedrock].apiKey;
@@ -97,6 +97,11 @@ async function hydrate() {
 	}
 
 	syncPanels();
+}
+
+async function hydrate() {
+	const s = await loadExtensionSettings();
+	applySettingsToForm(s);
 }
 
 void hydrate();
@@ -135,6 +140,8 @@ form?.addEventListener("submit", async (e) => {
 			} else if (response.ok) {
 				status.textContent = "Saved. Connection OK.";
 				status.dataset.ok = "1";
+				const stored = await loadExtensionSettings();
+				applySettingsToForm(stored);
 			} else {
 				status.textContent = response.message;
 				status.dataset.ok = "0";
