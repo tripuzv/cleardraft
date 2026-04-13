@@ -4,6 +4,12 @@
 
 **Author:** [Vitalii Trypuz](https://github.com/tripuzv) · `bazooka.coder`
 
+## Install
+
+**Chrome:** [Chrome Web Store — ClearDraft](https://chromewebstore.google.com/detail/cleardraft/PLACEHOLDER_ITEM_ID)
+
+*Before publishing, replace `PLACEHOLDER_ITEM_ID` with your real item ID from the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Until the listing is live, install from source — see [Development](#development).*
+
 <p align="center">
   <!-- Screenshot: hero — FAB + popover on a textarea (light UI) -->
   <img src="docs/screenshots/hero.png" alt="ClearDraft proofreading a textarea" width="720" />
@@ -48,7 +54,7 @@ While you **type**, the FAB **hides** and **reappears 1 second after you stop ty
 - **Options page** — choose **Bedrock** or **OpenAI**, store API key / region / model, pick **English style** (US / UK / AU). Saving runs a **quick connection check** before writing to storage; only the **active** provider’s credentials are updated (the other provider’s saved key is left intact).
 
 <!-- Screenshot: options page with provider cards -->
-<p align="center"><img src="docs/screenshots/options.png" alt="ClearDraft settings — provider and English style" width="560" /></p>
+<p align="center"><img src="docs/screenshots/Settings.png" alt="ClearDraft settings — provider and English style" width="560" /></p>
 
 ### 4. Tech shape (high level)
 
