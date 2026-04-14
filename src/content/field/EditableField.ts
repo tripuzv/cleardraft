@@ -1,8 +1,22 @@
+import { RICH_TEXTAREA_SELECTOR } from "../eligibility/input-eligibility.constants";
+
 /**
  * Uses tagName + `.value` reads instead of `instanceof` so text still reads when nodes
  * come from another JS realm (e.g. some iframe embedding setups).
  */
 export class EditableField {
+	private static isSupportedContentEditable(element: HTMLElement): boolean {
+		return element.matches(RICH_TEXTAREA_SELECTOR);
+	}
+
+	private static preferredRichNode(element: HTMLElement): HTMLElement {
+		const inner =
+			element.querySelector<HTMLElement>(
+				"[contenteditable='true'], [contenteditable='plaintext-only'], [contenteditable]:not([contenteditable='false']), [role='textbox'][aria-multiline='true']",
+			) ?? element;
+		return inner;
+	}
+
 	static extractText(element: HTMLElement): string {
 		const tag = element.tagName;
 		if (tag === "TEXTAREA") {
@@ -30,11 +44,12 @@ export class EditableField {
 		}
 		if (
 			element.isContentEditable ||
-			element.getAttribute("contenteditable") === "true"
+			this.isSupportedContentEditable(element)
 		) {
+			const richNode = this.preferredRichNode(element);
 			return (
-				element.innerText ??
-				element.textContent ??
+				richNode.innerText ??
+				richNode.textContent ??
 				""
 			);
 		}
@@ -70,11 +85,12 @@ export class EditableField {
 		}
 		if (
 			element.isContentEditable ||
-			element.getAttribute("contenteditable") === "true"
+			this.isSupportedContentEditable(element)
 		) {
-			element.focus();
-			element.innerText = text;
-			element.dispatchEvent(new Event("input", { bubbles: true }));
+			const richNode = this.preferredRichNode(element);
+			richNode.focus();
+			richNode.innerText = text;
+			richNode.dispatchEvent(new Event("input", { bubbles: true }));
 		}
 	}
 }

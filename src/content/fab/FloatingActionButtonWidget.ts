@@ -237,7 +237,7 @@ export class FloatingActionButtonWidget {
 			this.hideFabHostVisual();
 			return;
 		}
-		if (!this.deps.eligibility.isEligibleForProofreading(this.trackedEditable)) {
+		if (!this.deps.eligibility.isEligibleForFloatingAction(this.trackedEditable)) {
 			this.hideFabHostVisual();
 			return;
 		}
