@@ -8,6 +8,7 @@ import {
 	MIN_FORM_TEXTAREA_MAXLENGTH,
 	MIN_PROOFREAD_WORDS_WITHOUT_PUNCT,
 	MIN_TEXT_LENGTH,
+	RICH_TEXTAREA_SELECTOR,
 	SEARCH_METADATA_TERMS,
 	UNSUPPORTED_HOSTNAMES,
 	UNSUPPORTED_INPUT_TYPES,
@@ -56,6 +57,12 @@ export class InputEligibilityEvaluator {
 		if (target.tagName === "TEXTAREA") {
 			if (!this.passesFormScopedResolveRules(target)) return null;
 			return target;
+		}
+
+		const richTarget = this.richTextareaRoot(target);
+		if (richTarget) {
+			if (!this.passesFormScopedResolveRules(richTarget)) return null;
+			return richTarget;
 		}
 
 		if (target.tagName === "INPUT") {
@@ -116,6 +123,7 @@ export class InputEligibilityEvaluator {
 		if (element.tagName === "TEXTAREA") {
 			return this.formTextareaAllowsLongEnoughMaxlength(element);
 		}
+		if (this.isRichTextareaElement(element)) return true;
 
 		return false;
 	}
@@ -143,10 +151,24 @@ export class InputEligibilityEvaluator {
 	private contentEditableRoot(element: HTMLElement): HTMLElement | null {
 		let n: HTMLElement | null = element;
 		while (n) {
-			if (n.getAttribute("contenteditable") === "true") return n;
+			if (this.isSupportedContentEditable(n)) return n;
 			n = n.parentElement;
 		}
 		return null;
+	}
+
+	private isSupportedContentEditable(element: HTMLElement): boolean {
+		return this.isRichTextareaElement(element);
+	}
+
+	private richTextareaRoot(element: HTMLElement): HTMLElement | null {
+		if (this.isRichTextareaElement(element)) return element;
+		const root = element.closest(RICH_TEXTAREA_SELECTOR);
+		return root instanceof HTMLElement ? root : null;
+	}
+
+	private isRichTextareaElement(element: HTMLElement): boolean {
+		return element.matches(RICH_TEXTAREA_SELECTOR);
 	}
 
 	private hasLayoutSize(element: HTMLElement): boolean {
