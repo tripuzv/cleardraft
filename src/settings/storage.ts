@@ -63,11 +63,6 @@ function mergeWithDefaults(
 	return extensionSettingsSchema.parse(candidate);
 }
 
-/**
- * After a successful connection test, persist only the **active** provider’s
- * fields from the form. The inactive provider keeps whatever was already stored
- * so bad drafts in hidden fields are never written.
- */
 export function mergePersistedWithVerifiedActiveProvider(
 	previous: ExtensionSettings,
 	verifiedForm: ExtensionSettings,

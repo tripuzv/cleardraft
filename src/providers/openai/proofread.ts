@@ -12,7 +12,6 @@ export type OpenAiProofreadConfig = {
 	englishVariant: EnglishVariant;
 	apiKey: string;
 	model: string;
-	/** Non-default API base (Azure OpenAI, proxy, etc.). */
 	baseUrl?: string;
 };
 

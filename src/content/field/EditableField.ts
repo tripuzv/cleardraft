@@ -1,9 +1,5 @@
 import { RICH_TEXTAREA_SELECTOR } from "../eligibility/input-eligibility.constants";
 
-/**
- * Uses tagName + `.value` reads instead of `instanceof` so text still reads when nodes
- * come from another JS realm (e.g. some iframe embedding setups).
- */
 export class EditableField {
 	private static isSupportedContentEditable(element: HTMLElement): boolean {
 		return element.matches(RICH_TEXTAREA_SELECTOR);

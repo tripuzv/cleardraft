@@ -66,7 +66,6 @@ function syncPanels() {
 	if (openaiPanel) openaiPanel.hidden = p !== providers.openai;
 }
 
-/** Clear save / verify feedback when switching provider tabs (stale errors are misleading). */
 function clearStatusMessage() {
 	if (!status) return;
 	status.textContent = "";

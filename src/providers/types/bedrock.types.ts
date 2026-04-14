@@ -1,6 +1,5 @@
 import type { BedrockRuntimeClientConfig } from "@aws-sdk/client-bedrock-runtime";
 
-/** SigV4 IAM; set `sessionToken` for STS / assumed-role / SSO credentials. */
 export type BedrockIamAuth = {
 	type: "iam";
 	accessKeyId: string;

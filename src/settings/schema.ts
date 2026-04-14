@@ -24,9 +24,6 @@ export type ExtensionSettings = z.infer<typeof extensionSettingsSchema>;
 
 export type { EnglishVariant } from "./english-variant";
 
-/** @deprecated Use `ProviderId` from `./providers` */
-export type AiProviderId = ProviderId;
-
 export const DEFAULT_BEDROCK_MODEL_ID = "amazon.nova-lite-v1:0";
 
 export const DEFAULT_REGION = "us-east-1";

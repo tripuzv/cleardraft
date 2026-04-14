@@ -90,7 +90,6 @@ export class InputEligibilityEvaluator {
 		return this.passesTextContentHeuristics(text);
 	}
 
-	/** @deprecated Prefer {@link isEligibleForFloatingAction} or {@link isEligibleForProofreading}. */
 	isEligible(element: HTMLElement): boolean {
 		return this.isEligibleForProofreading(element);
 	}
@@ -112,10 +111,6 @@ export class InputEligibilityEvaluator {
 		return true;
 	}
 
-	/**
-	 * In forms: only `<textarea>`; optional `maxlength` must be unset or ≥ {@link MIN_FORM_TEXTAREA_MAXLENGTH}.
-	 * Outside forms: unchanged (inputs and contenteditable still allowed by other rules).
-	 */
 	private passesFormScopedFieldRules(element: HTMLElement): boolean {
 		const form = element.closest("form");
 		if (!form) return true;
