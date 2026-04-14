@@ -4,6 +4,8 @@
 
 **Author:** [Vitalii Trypuz](https://github.com/tripuzv) · `bazooka.coder`
 
+**Privacy Policy:** [PRIVACY.md](PRIVACY.md)
+
 ## Install
 
 **Chrome:** [Chrome Web Store — ClearDraft](https://chromewebstore.google.com/detail/cleardraft/PLACEHOLDER_ITEM_ID)
@@ -101,6 +103,11 @@ pnpm zip      # distributable zip
 ```
 
 Load the unpacked extension from `.output/chrome-mv3` (or your WXT output dir) in `chrome://extensions` with Developer mode enabled.
+
+Release prep guides:
+- [Chrome Web Store checklist](docs/chrome-web-store.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
 
 ---
 

@@ -24,7 +24,7 @@ export default defineConfig({
 	}),
 	manifest: {
 		name: "ClearDraft",
-		description: "Proofread selected text with Amazon Bedrock",
+		description: "Proofread selected text with Amazon Bedrock or OpenAI",
 		permissions: ["storage", "contextMenus"],
 		host_permissions: ["https://*/*"],
 		icons: { ...EXTENSION_TOOLBAR_ICONS },
