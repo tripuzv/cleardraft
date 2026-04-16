@@ -65,7 +65,7 @@ export default defineBackground(() => {
 						const { message: msg, code } = formatProofreadError(e);
 						sendResponse({
 							ok: false,
-							message: code ? `${msg} (${code})` : msg,
+							message: msg,
 							code,
 						});
 					});
@@ -93,7 +93,7 @@ export default defineBackground(() => {
 					const { message: msg, code } = formatProofreadError(e);
 					sendResponse({
 						ok: false,
-						message: code ? `${msg} (${code})` : msg,
+						message: msg,
 						code,
 					});
 				});
@@ -128,7 +128,7 @@ export default defineBackground(() => {
 					tab.id,
 					{
 						type: "CLEARDRAFT_SHOW_ERROR",
-						message: code ? `${message} (${code})` : message,
+						message,
 					},
 					{ frameId },
 				)
