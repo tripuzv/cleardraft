@@ -1,13 +1,9 @@
 export const UNSUPPORTED_HOSTNAMES: ReadonlySet<string> = new Set<string>([]);
 
 export const RICH_TEXTAREA_SELECTOR = [
-	"rich-textarea",
-	"[data-rich-textarea]",
-	".akEditor",
-	"[class*='akEditor']",
-	"[contenteditable='true']",
-	"[contenteditable='plaintext-only']",
-	"[contenteditable]:not([contenteditable='false'])",
+	".ql-editor",
+	"[data-test-ql-editor-contenteditable='true']",
+	"div[role='textbox']",
 ].join(", ");
 
 export const METADATA_BLOCKLIST = [

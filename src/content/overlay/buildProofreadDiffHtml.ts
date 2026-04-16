@@ -12,9 +12,15 @@ function escapeHtml(s: string): string {
 }
 
 export function buildProofreadDiffHtml(original: string, revised: string): string {
-	const dmp = new DiffMatchPatch();
-	const diffs = dmp.diff_main(original, revised);
-	dmp.diff_cleanupSemantic(diffs);
+	let diffs: Array<[number, string]> | null = null;
+	try {
+		const dmp = new DiffMatchPatch();
+		diffs = dmp.diff_main(original, revised);
+		dmp.diff_cleanupSemantic(diffs);
+	} catch {
+		// Fallback: still show the revised text as "no changes" style.
+		return `<span class="diff-eq">${escapeHtml(revised)}</span>`;
+	}
 
 	let html = "";
 	for (const [op, text] of diffs) {
