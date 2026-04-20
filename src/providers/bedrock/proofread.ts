@@ -6,8 +6,8 @@ import {
 import {
 	buildProofreadSystemPrompt,
 	buildProofreadUserMessage,
-	type EnglishVariant,
-} from "../../settings/english-variant";
+} from "../../prompts/proofread";
+import type { EnglishVariant } from "../../settings/english-variant";
 import { createBedrockClient } from "../bedrock.client";
 
 export type BedrockProofreadConfig = {

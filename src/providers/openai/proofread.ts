@@ -5,8 +5,8 @@ import {
 import {
 	buildProofreadSystemPrompt,
 	buildProofreadUserMessage,
-	type EnglishVariant,
-} from "../../settings/english-variant";
+} from "../../prompts/proofread";
+import type { EnglishVariant } from "../../settings/english-variant";
 
 export type OpenAiProofreadConfig = {
 	englishVariant: EnglishVariant;

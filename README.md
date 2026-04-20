@@ -8,7 +8,7 @@
 
 ## Install
 
-**Chrome:** [Chrome Web Store — ClearDraft](https://chromewebstore.google.com/detail/cleardraft/PLACEHOLDER_ITEM_ID)
+**Chrome:** [Chrome Web Store — ClearDraft](https://chromewebstore.google.com/detail/gndbngdhngaeghdhhhhopkggjcamhepf?utm_source=item-share-cb)
 
 *Before publishing, replace `PLACEHOLDER_ITEM_ID` with your real item ID from the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole). Until the listing is live, install from source — see [Development](#development).*
 

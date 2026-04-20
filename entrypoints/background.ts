@@ -65,7 +65,7 @@ export default defineBackground(() => {
 						const { message: msg, code } = formatProofreadError(e);
 						sendResponse({
 							ok: false,
-							message: code ? `${msg} (${code})` : msg,
+							message: msg,
 							code,
 						});
 					});
