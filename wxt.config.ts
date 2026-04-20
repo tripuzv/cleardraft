@@ -23,7 +23,7 @@ export default defineConfig({
 		},
 	}),
 	manifest: {
-		name: "ClearDraft",
+		name: "ClearDraft - AI Writing Assistant",
 		description: "Proofread selected text with Amazon Bedrock or OpenAI",
 		permissions: ["storage", "contextMenus"],
 		host_permissions: ["https://*/*"],
